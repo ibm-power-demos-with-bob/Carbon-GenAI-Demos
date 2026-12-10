@@ -727,10 +727,18 @@ During `application create` the **embedding and reranker pods end up `Stopped`**
   - `talent-acquisition1`: `https://talent-acquisition-2bb0ffaf75.129.40.124.212.nip.io:8443/`
   - `rag1`: `chat-bot-ui` / `digitize-ui` / `similarity-api` / `opensearch`
   - `extract1`, `summarize1`: official API services
+- **Wrap-up additions (end of Session 11):**
+  - Updated custom bundles `certified_by` to `"EMEA Squad"` (displays as `EMEA Squad certified` in the catalog).
+  - Authored and verified [`launchpad/scripts/07-sample-data.sh`](launchpad/scripts/07-sample-data.sh) for automatic ingestion of real sample invoice PDFs into Launchpad Digitize & OpenSearch vector store.
+  - User tested deleting apps from the Launchpad UI to verify manual catalog deployment.
 - **Next steps:**
-  1. (Optional) 07 sample data script (Kaggle datasets + AIX PDFs).
-  2. Test clean v0.4.1 stack run on user's second VM when available.
-  3. Prepare final PR for Client Engineering repository.
+  1. User will book a new TechZone reservation manually (purpose Demo).
+  2. Perform a clean, end-to-end recipe run on the fresh VM with the current code / `v0.4.1` pin (`LP_CLI_TAG=v0.4.1`).
+  3. Verify automated stack deployment (01-06), sample data ingestion (07), Invoice Review (08), and 6 use-case services (09).
+  4. Final recipe packaging for the Client Engineering marketplace PR.
 
 #### Paste this to start a new task
-> Continue the Launchpad work on branch `feature/launchpad-power-cpu` in `c:\BobWorkSpace\Carbon-GenAI-Demos`. Read the end of `launchpad/JOURNEY.md` from "CHECKPOINT (2026-12-10, Session 11)". All 6 use-case services + Invoice Review + stock Launchpad are live and verified on the VM (`pvm1-mql4of9k.p688.pok-systems.techzone.ibm.com`, user `UR04Y79`, key `techzone-power-key-ur04y79.pem`). Next: sample data script 07 or testing v0.4.1 on a clean reservation.
+> Continue the Launchpad on IBM Power (CPU-only) work on branch `feature/launchpad-power-cpu` in `c:\BobWorkSpace\Carbon-GenAI-Demos`.
+> Read the end of `launchpad/JOURNEY.md` ("CHECKPOINT Session 11"). All scripts (01-09) and custom bundles (with "EMEA Squad certified" badges) are complete and tested.
+> We have a new reservation: FQDN <...>, user <...>, key <...>.
+> Goal: Run a clean deployment with the updated stack (`LP_CLI_TAG=v0.4.1`), verify all services and sample data ingestion, and record results in `launchpad/FRESH-INSTANCE-TEST.md`.
