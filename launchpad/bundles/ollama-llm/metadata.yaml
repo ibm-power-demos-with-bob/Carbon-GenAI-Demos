@@ -4,3 +4,4 @@ description: "Serves a local Ollama model through the official Launchpad LiteLLM
 type: component
 component_type: llm
 version: "1.0.0"
+certified_by: "EMEA Squad"

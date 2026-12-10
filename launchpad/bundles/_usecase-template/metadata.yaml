@@ -5,7 +5,7 @@ description: "@DESC@"
 type: service
 
 # Custom bundles cannot claim certified_by: IBM.
-certified_by: "ISV"
+certified_by: "EMEA Squad"
 
 dependencies:
   - id: llm

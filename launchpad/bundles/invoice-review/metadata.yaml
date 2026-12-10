@@ -5,7 +5,7 @@ description: "Demo service with its own UI: extraction queue, side-by-side invoi
 type: service
 
 # Custom bundles cannot claim certified_by: IBM.
-certified_by: "ISV"
+certified_by: "EMEA Squad"
 
 dependencies:
   - id: llm
