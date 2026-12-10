@@ -5,8 +5,13 @@
 FROM registry.access.redhat.com/ubi9/nodejs-22:latest
 WORKDIR /opt/app-root/src
 COPY --chown=1001:0 app/package.json app/yarn.lock ./
-# yarn 1 like deployment/deploy-carbon-genai.sh (the lock file is yarn's); fetched with npx so no global install is needed
-RUN npx --yes yarn@1.22.22 install --ignore-engines --network-timeout 600000
+# yarn 1 like deployment/deploy-carbon-genai.sh (the lock file is yarn's); fetched with npx so no global install is needed.
+# The committed package.json pins an old @carbon/react (1.33) that has no AILabel/AILabelContent, which the pages import:
+# deploy-carbon-genai.sh fixes that with `yarn add ...@latest`, so do the same here. One RUN so the yarn cache is not kept in a layer.
+RUN npx --yes yarn@1.22.22 install --ignore-engines --network-timeout 600000 \
+ && npx --yes yarn@1.22.22 add --ignore-engines --network-timeout 600000 \
+      @carbon/react@latest sass@1.63.6 @carbon/icons-react@latest @carbon/pictograms-react@latest \
+ && npx --yes yarn@1.22.22 cache clean
 COPY --chown=1001:0 app/ ./
 COPY --chown=1001:0 overlay/ ./
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=4096
