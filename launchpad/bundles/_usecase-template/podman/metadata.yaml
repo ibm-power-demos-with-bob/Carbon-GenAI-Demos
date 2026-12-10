@@ -1,0 +1,9 @@
+name: @ID@
+version: "0.1.0"
+podTemplateExecutions:
+  - [usecase.yaml.tmpl]
+
+resources:
+  cpu: 1
+  memory: 536870912 # 512Mi
+  storage: 0

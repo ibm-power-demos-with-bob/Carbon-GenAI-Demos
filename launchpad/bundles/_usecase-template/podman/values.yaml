@@ -1,0 +1,5 @@
+page:
+  port: ""
+  # Built on the VM by launchpad/scripts/09-usecase-pages.sh; ONE image serves every use-case bundle (page chosen by env PAGE).
+  image: localhost/usecase-page:0.1.0
+  log_level: "INFO"

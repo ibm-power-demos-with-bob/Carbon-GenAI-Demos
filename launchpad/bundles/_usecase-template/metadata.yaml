@@ -1,0 +1,32 @@
+id: @ID@
+name: "@NAME@"
+version: "0.1.0"
+description: "@DESC@"
+type: service
+
+# Custom bundles cannot claim certified_by: IBM.
+certified_by: "ISV"
+
+dependencies:
+  - id: llm
+
+standalone: true
+
+about:
+  - title: "Service details"
+    sections:
+      - title: "Version"
+        value: "0.1.0"
+      - title: "Inference backend"
+        values:
+          - "Ollama on IBM Power (CPU)"
+  - title: "Expected resource consumption"
+    sections:
+      - title: "per 5 concurrent users"
+        values:
+          - title: "Compute"
+            value: "500m CPU"
+          - title: "Memory"
+            value: "512 MB"
+          - title: "Storage"
+            value: "0 GB (no persistent storage)"

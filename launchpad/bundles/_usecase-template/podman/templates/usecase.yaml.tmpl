@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "@ID@-{{ .InstanceSlug }}"
+  labels:
+    ai-services.io/template: "{{ .TemplateID }}"
+  annotations:
+    # One container, one port: the demo page (/) and the LLM proxy (/v1/chat/completions).
+    ai-services.io/routes: "8080:@ID@-{{ .InstanceSlug }}:ui"
+spec:
+  restartPolicy: always
+  containers:
+    - name: @ID@
+      # Image is built locally on the VM, never pulled.
+      image: "{{ .Values.page.image }}"
+      imagePullPolicy: Never
+      env:
+        - name: PAGE
+          value: "@PAGE@"
+        - name: PORT
+          value: "8080"
+        - name: LLM_ENDPOINT
+          value: "http://{{ .Values.llm.host }}:{{ .Values.llm.port }}"
+        - name: LLM_MODEL
+          value: "{{ .Values.llm.model }}"
+        - name: LOG_LEVEL
+          value: "{{ .Values.page.log_level }}"
+      resources:
+        requests:
+          memory: "256Mi"
+        limits:
+          memory: "1Gi"
+      ports:
+        - containerPort: 8080
+          protocol: TCP
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: 8080
+        initialDelaySeconds: 20
+        periodSeconds: 30
+        timeoutSeconds: 5
+        failureThreshold: 3
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: 8080
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 3
+        failureThreshold: 3
