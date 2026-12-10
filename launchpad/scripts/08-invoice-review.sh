@@ -32,9 +32,8 @@ tar -czf "$BUNDLE_TAR" -C "$BUNDLE_DIR" "$BUNDLE_NAME" || die "failed to tar bun
 # 3. Register bundle in catalog
 if "$CLI" catalog bundle list 2>&1 | grep -qi 'invoice-review'; then
   log "bundle invoice-review already registered -> updating"
-  "$CLI" catalog bundle update service--invoice-review --file "$BUNDLE_TAR" \
-    || "$CLI" catalog bundle update invoice-review --file "$BUNDLE_TAR" \
-    || log "WARN: bundle update returned non-zero (keeping existing bundle)"
+  "$CLI" catalog bundle update "$(bundle_uuid invoice-review)" --file "$BUNDLE_TAR" \
+    || log "WARN: bundle update returned non-zero (app running from it? delete the app first)"
 else
   log "creating catalog bundle invoice-review"
   "$CLI" catalog bundle create --file "$BUNDLE_TAR" || die "failed to create bundle in catalog"

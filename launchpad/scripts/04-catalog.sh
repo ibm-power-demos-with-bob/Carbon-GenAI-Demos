@@ -36,7 +36,7 @@ BUNDLE_TAR="/tmp/ollama-llm.tar.gz"
 tar -czf "$BUNDLE_TAR" -C "$LP_DIR/bundles" ollama-llm
 if "$CLI" catalog bundle list 2>&1 | grep -qi 'ollama'; then
   log "bundle exists -> update (only works while no app uses it)"
-  "$CLI" catalog bundle update llm--ollama --file "$BUNDLE_TAR" \
+  "$CLI" catalog bundle update "$(bundle_uuid llm--ollama)" --file "$BUNDLE_TAR" \
     || log "WARN: bundle update failed (app running?) - keeping the existing bundle"
 else
   "$CLI" catalog bundle create --file "$BUNDLE_TAR"

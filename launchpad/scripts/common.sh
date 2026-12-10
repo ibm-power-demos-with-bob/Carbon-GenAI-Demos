@@ -45,6 +45,11 @@ wait_for() {
 
 # Print the (single) container/pod name matching a prefix, empty if none.
 container_like() { podman ps -a --format '{{.Names}}' | grep -E "$1" | head -n1 || true; }
+# `catalog bundle update` wants the bundle UUID, not the catalog ID. usage: bundle_uuid <catalog-id> (llm--ollama, invoice-review)
+# The CLI writes its tables to stderr, hence 2>&1.
+bundle_uuid() { "$CLI" catalog bundle list 2>&1 | awk -v c="$1" 'NR>1{for(i=2;i<=NF;i++) if($i==c){print $1; exit}}'; }
+
+
 
 # Discover the public nip.io host of a deployed service, e.g. find_host 'extract-api' (regex, without the per-app slug).
 # VERIFIED 2026-12-10: `application info <app>` prints https://<service>-<slug>.<ip>.nip.io:<port> for every route
