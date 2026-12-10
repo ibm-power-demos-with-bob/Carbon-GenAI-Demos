@@ -45,13 +45,13 @@ if [ -z "$U" ]; then record "summarize /v1/summarize" FAIL "host not found"; els
 fi
 
 # Digitize (reachability of the job list)
-U="$(url_for "${LP_DIGITIZE_URL:-}" 'digitize-api')"
+U="$(url_for "${LP_DIGITIZE_URL:-}" 'digitize-backend')"
 if [ -z "$U" ]; then record "digitize GET /v1/jobs" FAIL "host not found"; else
   if [ "$(curl -ks -o /dev/null -w '%{http_code}' "$U/v1/jobs")" = 200 ]; then record "digitize GET /v1/jobs" PASS ""; else record "digitize GET /v1/jobs" FAIL ""; fi
 fi
 
 # Chat / RAG backend
-U="$(url_for "${LP_CHAT_URL:-}" 'chat-bot-api|chat-api|chatbot-api')"
+U="$(url_for "${LP_CHAT_URL:-}" 'chat-bot-backend')"
 if [ -z "$U" ]; then record "chat GET /db-status" FAIL "host not found"; else
   if [ "$(curl -ks -o /dev/null -w '%{http_code}' "$U/db-status")" = 200 ]; then record "chat GET /db-status" PASS ""; else record "chat GET /db-status" FAIL ""; fi
 fi

@@ -46,13 +46,15 @@ wait_for() {
 # Print the (single) container/pod name matching a prefix, empty if none.
 container_like() { podman ps -a --format '{{.Names}}' | grep -E "$1" | head -n1 || true; }
 
-# Discover the public nip.io host of a deployed service, e.g. find_host 'extract-api'.
-# UNVERIFIED on a fresh VM (host names carry a per-app slug). Tries: the CLI, the basedir, then container/pod metadata.
+# Discover the public nip.io host of a deployed service, e.g. find_host 'extract-api' (regex, without the per-app slug).
+# VERIFIED 2026-12-10: `application info <app>` prints https://<service>-<slug>.<ip>.nip.io:<port> for every route
+# (extract-api, summarize-api, chat-bot-ui, chat-bot-backend, digitize-ui, digitize-backend, similarity-api).
 find_host() {
-  local re="$1" out=""
-  local pat="${re}-[a-z0-9]+\.${PUBLIC_IP//./\\.}\.nip\.io"
-  out="$("$CLI" application list --runtime podman 2>/dev/null | grep -oE "$pat" | head -n1 || true)"
-  [ -n "$out" ] || out="$(grep -rhoE "$pat" "$BASEDIR" 2>/dev/null | head -n1 || true)"
-  [ -n "$out" ] || out="$( { podman pod inspect $(podman pod ps -q) 2>/dev/null; podman inspect $(podman ps -aq) 2>/dev/null; } | grep -oE "$pat" | head -n1 || true)"
+  local re="$1" out="" app pat
+  pat="(${re})-[a-z0-9]+\.${PUBLIC_IP//./\\.}\.nip\.io"
+  for app in $("$CLI" application ps --runtime podman 2>/dev/null | awk '$2=="Local"{print $1}' | sort -u); do
+    out="$("$CLI" application info "$app" --runtime podman 2>/dev/null | grep -oE "$pat" | head -n1 || true)"
+    [ -z "$out" ] || break
+  done
   printf '%s' "$out"
 }
