@@ -58,6 +58,7 @@ The Carbon + llama.cpp recipe on `main` ([../RECIPE.md](../RECIPE.md)) is separa
 | `scripts/04-catalog.sh` | `catalog configure` (pty password wrapper), `catalog login`, register `ollama` bundle |
 | `scripts/05-apps.sh` | create extract1 / summarize1 / rag1, start Stopped pods, healthcheck fix, wait healthy |
 | `scripts/06-smoke-test.sh` | one call per service, PASS/FAIL table |
+| `scripts/07-sample-data.sh` | (Optional sample data) ingest sample invoice PDFs into Digitize & OpenSearch vector store |
 | `scripts/run-all.sh` | runs 01-06; 02-06 in a fresh `sudo -iu` session so new group/limits apply |
 
 | `scripts/08-invoice-review.sh` | (Optional custom service) build `localhost/invoice-review:0.3.0`, register bundle, deploy `invoice-review1` chaining Digitize -> Extract |
