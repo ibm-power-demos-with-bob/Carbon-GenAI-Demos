@@ -8,7 +8,7 @@ need_cli
 
 APPS="${LP_APPS:-extract1 summarize1 rag1}"
 
-app_exists() { "$CLI" application ps --runtime podman 2>/dev/null | grep -qw "$1"; }
+app_exists() { "$CLI" application ps --runtime podman 2>&1 | grep -qw "$1"; }
 
 start_stopped_pods() {
   # `application create` leaves embedding/reranker pods Stopped (pod create, pod stop 1 s later) - cause unknown.

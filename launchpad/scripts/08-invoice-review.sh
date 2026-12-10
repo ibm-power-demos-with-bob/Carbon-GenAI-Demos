@@ -30,7 +30,7 @@ log "packaging bundle archive $BUNDLE_TAR"
 tar -czf "$BUNDLE_TAR" -C "$BUNDLE_DIR" "$BUNDLE_NAME" || die "failed to tar bundle"
 
 # 3. Register bundle in catalog
-if "$CLI" catalog bundle list 2>/dev/null | grep -qi 'invoice-review'; then
+if "$CLI" catalog bundle list 2>&1 | grep -qi 'invoice-review'; then
   log "bundle invoice-review already registered -> updating"
   "$CLI" catalog bundle update service--invoice-review --file "$BUNDLE_TAR" \
     || "$CLI" catalog bundle update invoice-review --file "$BUNDLE_TAR" \
@@ -44,7 +44,7 @@ fi
 
 # 4. Deploy application if requested
 APP_NAME="invoice-review1"
-app_exists() { "$CLI" application ps --runtime podman 2>/dev/null | grep -qw "$1"; }
+app_exists() { "$CLI" application ps --runtime podman 2>&1 | grep -qw "$1"; }
 
 if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
   if app_exists "$APP_NAME"; then
@@ -67,7 +67,7 @@ if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
   fi
 
   # Report UI and API URLs
-  UI_HOST="$(find_host "${APP_NAME}-ui" || find_host "${APP_NAME}")"
+  UI_HOST="$(find_host 'invoice-review')"   # host is invoice-review-<slug>.<ip>.nip.io (verified 2026-12-10)
   if [ -n "$UI_HOST" ]; then
     log "Invoice Review UI: https://${UI_HOST}:${HTTPS_PORT}/"
     log "Invoice Review API info: https://${UI_HOST}:${HTTPS_PORT}/api/info"
