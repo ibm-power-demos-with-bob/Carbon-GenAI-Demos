@@ -53,7 +53,9 @@ if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
     DIG_HOST="$(find_host 'digitize-backend')"; EXT_HOST="$(find_host 'extract-api')"
     PARAMS='llm.ollama=true'
     if [ -n "$DIG_HOST" ] && [ -n "$EXT_HOST" ]; then
-      PARAMS="$PARAMS,invoice.digitize_url=https://${DIG_HOST}:${HTTPS_PORT},invoice.extract_url=https://${EXT_HOST}:${HTTPS_PORT}"
+      # Keys must be prefixed with the template name (see `application templates parameters --template invoice-review`);
+      # unprefixed keys are silently ignored (VERIFIED 2026-12-10: app came up in mock mode).
+      PARAMS="$PARAMS,${BUNDLE_NAME}.invoice.digitize_url=https://${DIG_HOST}:${HTTPS_PORT},${BUNDLE_NAME}.invoice.extract_url=https://${EXT_HOST}:${HTTPS_PORT}"
     else
       log "WARN: Digitize/Extract not found - deploying in mock mode (no upload)"
     fi
