@@ -1,6 +1,10 @@
 invoice:
   port: ""
   # Built on the VM from launchpad/services/invoice-review (see launchpad/bundles/invoice-review/README.md)
-  image: localhost/invoice-review:0.2.0
+  image: localhost/invoice-review:0.3.0
   log_level: "INFO"
-
+  # Public routes of the stock Launchpad Digitize and Extract APIs (no trailing slash), e.g.
+  # https://digitize-backend-<slug>.<ip>.nip.io:8443 and https://extract-api-<slug>.<ip>.nip.io:8443
+  # Both empty = demo mode with mock extraction and no upload.
+  digitize_url: ""
+  extract_url: ""

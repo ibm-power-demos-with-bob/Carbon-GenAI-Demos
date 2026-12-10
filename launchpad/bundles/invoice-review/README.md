@@ -1,4 +1,4 @@
-# invoice-review bundle (v0.2.0: Carbon UI, mock extraction, simulated export)
+# invoice-review bundle (v0.3.0: Carbon UI, real Digitize -> Extract for uploaded PDFs, 7 mock sample rows, simulated export)
 
 Custom Launchpad service with its own Carbon UI: extraction queue, side-by-side PDF review with editable fields, and a
 simulated export dialog (IBM i Db2 / AIX Oracle connections, "Inspect extracted data" JSON). Extraction is MOCK data
@@ -14,7 +14,7 @@ Always `export XDG_RUNTIME_DIR=/run/user/$(id -u)` first. Never run plain `boots
 ```bash
 cd ~/Carbon-GenAI-Demos            # this branch cloned on the VM: git clone --branch feature/launchpad-power-cpu ...
 # 1. Build the image locally (ppc64le, base = ubi9/nodejs-22)
-podman build -t localhost/invoice-review:0.2.0 launchpad/services/invoice-review
+podman build -t localhost/invoice-review:0.3.0 launchpad/services/invoice-review
 # 2. Package: ONE top-level directory in the archive
 tar -czf /tmp/invoice-review.tar.gz -C launchpad/bundles invoice-review
 # 3. Register (the CLI binary on the reference VM is ai-services-reduced; same flags as for llm--ollama)

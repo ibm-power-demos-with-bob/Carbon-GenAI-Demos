@@ -13,6 +13,18 @@
           "description": "Verbosity of the service log",
           "enum": ["INFO", "DEBUG"],
           "default": "INFO"
+        },
+        "digitize_url": {
+          "type": "string",
+          "title": "Digitize API URL",
+          "description": "Public URL of the Digitize API, e.g. https://digitize-backend-<slug>.<ip>.nip.io:8443. Leave empty for mock extraction.",
+          "default": ""
+        },
+        "extract_url": {
+          "type": "string",
+          "title": "Extract API URL",
+          "description": "Public URL of the Extract API, e.g. https://extract-api-<slug>.<ip>.nip.io:8443. Leave empty for mock extraction.",
+          "default": ""
         }
       }
     }

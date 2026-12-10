@@ -1,16 +1,22 @@
 // invoice-review service: serves the Carbon UI (./dist) and a small API on one port (8080), so the
 // Launchpad route annotation can expose both ":ui" and ":api" from one container.
-// Extraction here is MOCK data (sample-data.js). Export is SIMULATED: nothing leaves the pod.
-// Node 22 built-ins only.
+// Queue = 7 seeded SAMPLE rows (mock data, sample-data.js) + real uploads. When DIGITIZE_URL and EXTRACT_URL are set,
+// an uploaded PDF goes through Digitize -> Extract (pipeline.js), one at a time. Export is SIMULATED: nothing leaves the pod.
+// Uploads live in memory only (lost on restart). Node 22 built-ins only.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { documents } = require("./sample-data");
 const { renderInvoicePdf } = require("./pdf");
+const { runPipeline } = require("./pipeline");
 
 const PORT = parseInt(process.env.PORT || "8080", 10);
 const LLM_ENDPOINT = process.env.LLM_ENDPOINT || "";
 const LLM_MODEL = process.env.LLM_MODEL || "";
+const DIGITIZE_URL = (process.env.DIGITIZE_URL || "").replace(/\/+$/, "");
+const EXTRACT_URL = (process.env.EXTRACT_URL || "").replace(/\/+$/, "");
+const REAL = Boolean(DIGITIZE_URL && EXTRACT_URL);
+const MAX_UPLOAD = 15 * 1024 * 1024;
 const DIST = path.resolve(process.env.DIST_DIR || path.join(__dirname, "dist"));
 
 const CONNECTIONS = [
@@ -35,6 +41,41 @@ const readBody = (req) =>
   });
 
 const summary = ({ fields, ...rest }) => rest;
+
+documents.forEach((d) => { d.sample = true; });
+const uploads = new Map(); // doc id -> PDF bytes
+let seq = 0;
+
+const readRaw = (req, max) =>
+  new Promise((resolve, reject) => {
+    const chunks = [];
+    let n = 0;
+    req.on("data", (c) => {
+      n += c.length;
+      if (n > max) { reject(new Error("file too large")); req.destroy(); } else chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+
+// One document at a time: Digitize and Extract both drive the same CPU LLM, parallel runs only slow each other down.
+let chain = Promise.resolve();
+const enqueue = (fn) => { chain = chain.then(fn, fn); };
+
+async function runDoc(doc, buf) {
+  try {
+    doc.status = "Extracting"; doc.stage = "Extract"; doc.stageStep = 2;
+    const { fields, timings } = await runPipeline({
+      digitizeUrl: DIGITIZE_URL, extractUrl: EXTRACT_URL, buf, name: doc.name,
+      onStage: (s) => { doc.detail = s === "digitize" ? "Digitizing" : "Extracting fields"; },
+    });
+    Object.assign(doc, { fields, timings, status: "Awaiting review", stage: "Review", stageStep: 3, detail: null });
+    console.log(`${doc.name}: digitize ${timings.digitizeSeconds}s + extract ${timings.extractSeconds}s`);
+  } catch (e) {
+    Object.assign(doc, { status: "Failed", stage: "Extract", stageStep: 2, detail: null, error: String(e.message || e).slice(0, 300) });
+    console.error(`${doc.name}: ${doc.error}`);
+  }
+}
 
 async function hello() {
   const t0 = Date.now();
@@ -64,19 +105,41 @@ http
     const m = url.match(/^\/api\/documents\/([^/]+)(\/file|\/export)?$/);
 
     if (url === "/health") { res.writeHead(200); return res.end("ok"); }
-    if (url === "/api/info") return json(res, 200, { llmEndpoint: LLM_ENDPOINT, llmModel: LLM_MODEL, extraction: "mock", export: "simulated" });
+    if (url === "/api/info") {
+      return json(res, 200, {
+        llmEndpoint: LLM_ENDPOINT, llmModel: LLM_MODEL,
+        extraction: REAL ? "digitize+extract" : "mock", digitizeUrl: DIGITIZE_URL || null, extractUrl: EXTRACT_URL || null,
+        uploadsEnabled: REAL, export: "simulated",
+      });
+    }
     if (url === "/api/hello") {
       try { return json(res, 200, await hello()); } catch (e) { return json(res, 502, { error: String(e) }); }
     }
     if (url === "/api/connections") return json(res, 200, CONNECTIONS);
     if (url === "/api/documents" && req.method === "GET") return json(res, 200, documents.map(summary));
+    if (url === "/api/documents" && req.method === "POST") {
+      if (!REAL) return json(res, 501, { error: "Uploads are disabled: set the Digitize and Extract URLs in the deploy form." });
+      const rawName = new URL(req.url, "http://x").searchParams.get("name") || "upload.pdf";
+      const name = path.basename(rawName).replace(/[^\w .()\-]/g, "_").slice(0, 120);
+      let buf;
+      try { buf = await readRaw(req, MAX_UPLOAD); } catch (e) { return json(res, 413, { error: String(e.message) }); }
+      if (!/\.pdf$/i.test(name) || buf.subarray(0, 5).toString("latin1") !== "%PDF-") return json(res, 400, { error: "Only PDF files are supported." });
+      const doc = {
+        id: `u${++seq}-${Date.now().toString(36)}`, name, status: "Pending", stage: "Upload", stageStep: 1,
+        received: new Date().toISOString(), source: "Uploaded", fields: null, detail: null, timings: null, error: null,
+      };
+      documents.unshift(doc);
+      uploads.set(doc.id, buf);
+      enqueue(() => runDoc(doc, buf));
+      return json(res, 202, summary(doc));
+    }
 
     if (m) {
       const doc = documents.find((d) => d.id === m[1]);
       if (!doc) return json(res, 404, { error: "not found" });
       if (m[2] === "/file") {
         res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${doc.name}"` });
-        return res.end(renderInvoicePdf(doc));
+        return res.end(uploads.get(doc.id) || renderInvoicePdf(doc));
       }
       if (m[2] === "/export" && req.method === "POST") {
         const body = await readBody(req);

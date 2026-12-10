@@ -100,6 +100,12 @@ export default function ReviewPage({ id }) {
             Received {new Date(doc.received).toLocaleDateString("en-GB", { timeZone: "Europe/Berlin" })}{" "}
             {new Date(doc.received).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" })}
           </div>
+          {doc.timings && (
+            <div className="muted">
+              Extracted on IBM Power CPU in {doc.timings.totalSeconds} s (Digitize {doc.timings.digitizeSeconds} s, Extract {doc.timings.extractSeconds} s
+              {doc.timings.outputTokens != null && `, ${doc.timings.outputTokens} output tokens`}). Check every field against the document.
+            </div>
+          )}
           <iframe className="pdf" title={doc.name} src={`api/documents/${doc.id}/file#navpanes=0&view=FitH`} />
         </Tile>
         <div className="fields-pane">

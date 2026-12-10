@@ -8,7 +8,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 step 8 "invoice-review custom service (Carbon UI + API)"
 need_cli
 
-IMAGE_TAG="localhost/invoice-review:0.2.0"
+IMAGE_TAG="localhost/invoice-review:0.3.0"
 BUNDLE_DIR="$LP_DIR/bundles"
 BUNDLE_NAME="invoice-review"
 BUNDLE_TAR="/tmp/invoice-review.tar.gz"
@@ -49,8 +49,16 @@ if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
   if app_exists "$APP_NAME"; then
     log "$APP_NAME already exists - skipping application create"
   else
-    log "deploying application $APP_NAME with llm.ollama=true"
-    "$CLI" application create "$APP_NAME" --template "$BUNDLE_NAME" "${APP_FLAGS[@]}" --params 'llm.ollama=true' \
+    # Real extraction needs the stock Digitize and Extract apps (rag1, extract1 from step 5). Without them: mock mode.
+    DIG_HOST="$(find_host 'digitize-backend')"; EXT_HOST="$(find_host 'extract-api')"
+    PARAMS='llm.ollama=true'
+    if [ -n "$DIG_HOST" ] && [ -n "$EXT_HOST" ]; then
+      PARAMS="$PARAMS,invoice.digitize_url=https://${DIG_HOST}:${HTTPS_PORT},invoice.extract_url=https://${EXT_HOST}:${HTTPS_PORT}"
+    else
+      log "WARN: Digitize/Extract not found - deploying in mock mode (no upload)"
+    fi
+    log "deploying application $APP_NAME with --params $PARAMS"
+    "$CLI" application create "$APP_NAME" --template "$BUNDLE_NAME" "${APP_FLAGS[@]}" --params "$PARAMS" \
       || die "failed to create application $APP_NAME"
   fi
 

@@ -8,6 +8,8 @@
 .status { display: inline-flex; align-items: center; gap: .5rem; line-height: 1.25; }
 .dot { width: .625rem; height: .625rem; border-radius: 50%; background: #8d8d8d; display: inline-block; }
 .dot.st-review { background: #f1c21b; }
+.dot.st-failed { background: #da1e28; }
+.upload-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .dot.st-done { background: #24a148; }
 
 .stage { min-width: 14rem; }
@@ -17,6 +19,7 @@
 .seg.on.st-pending { background: #8d8d8d; }
 .seg.on.st-extracting { background: #0f62fe; }
 .seg.on.st-review { background: #f1c21b; }
+.seg.on.st-failed { background: #da1e28; }
 .seg.on.st-done { background: #24a148; }
 .stage-source { color: #6f6f6f; font-size: .75rem; margin-top: .25rem; }
 td.action { text-align: right; }

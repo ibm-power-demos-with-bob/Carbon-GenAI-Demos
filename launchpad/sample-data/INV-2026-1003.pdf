@@ -1,0 +1,73 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1712 >>
+stream
+BT /F2 20 Tf 50 800 Td (TAX INVOICE) Tj ET
+BT /F1 11 Tf 50 770 Td (Invoice no: INV-2026-1003) Tj ET
+BT /F1 11 Tf 330 770 Td (Date: 2026-07-25) Tj ET
+BT /F1 11 Tf 50 756 Td (Payment terms: 15 days) Tj ET
+BT /F1 11 Tf 330 756 Td (Due: 2026-08-09) Tj ET
+BT /F2 11 Tf 50 726 Td (Vendor) Tj ET
+BT /F2 11 Tf 330 726 Td (Ship to / Bill to) Tj ET
+BT /F1 10 Tf 50 712 Td (Nordlicht Lebensmittel GmbH) Tj ET
+BT /F1 10 Tf 330 712 Td (Brasserie Lumiere SARL) Tj ET
+BT /F1 10 Tf 50 700 Td (Speicherstrasse 14, 20457 Hamburg) Tj ET
+BT /F1 10 Tf 330 700 Td (22 Rue de la Republique, 69002 Lyon) Tj ET
+BT /F1 10 Tf 50 688 Td (VAT ID: DE312456789) Tj ET
+BT /F1 10 Tf 330 688 Td (VAT ID: FR40303265045) Tj ET
+BT /F1 10 Tf 50 676 Td (Germany) Tj ET
+BT /F1 10 Tf 330 676 Td (France) Tj ET
+BT /F2 10 Tf 50 642 Td (Description) Tj ET
+BT /F2 10 Tf 300 642 Td (Qty) Tj ET
+BT /F2 10 Tf 350 642 Td (Unit) Tj ET
+BT /F2 10 Tf 410 642 Td (VAT %) Tj ET
+BT /F2 10 Tf 470 642 Td (Amount EUR) Tj ET
+BT /F1 10 Tf 50 626 Td (Ginger garlic paste 1 kg) Tj ET
+BT /F1 10 Tf 300 626 Td (144) Tj ET
+BT /F1 10 Tf 350 626 Td (105.00) Tj ET
+BT /F1 10 Tf 410 626 Td (7) Tj ET
+BT /F1 10 Tf 470 626 Td (15120.00) Tj ET
+BT /F1 10 Tf 50 612 Td (Dehydrated onion 1 kg) Tj ET
+BT /F1 10 Tf 300 612 Td (300) Tj ET
+BT /F1 10 Tf 350 612 Td (153.00) Tj ET
+BT /F1 10 Tf 410 612 Td (7) Tj ET
+BT /F1 10 Tf 470 612 Td (45900.00) Tj ET
+BT /F1 10 Tf 50 598 Td (Wild honey 1 kg) Tj ET
+BT /F1 10 Tf 300 598 Td (24) Tj ET
+BT /F1 10 Tf 350 598 Td (208.00) Tj ET
+BT /F1 10 Tf 410 598 Td (7) Tj ET
+BT /F1 10 Tf 470 598 Td (4992.00) Tj ET
+BT /F1 10 Tf 380 568 Td (Net: 66012.00) Tj ET
+BT /F1 10 Tf 380 555 Td (VAT: 4620.84) Tj ET
+BT /F2 12 Tf 380 542 Td (Total EUR: 70632.84) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002015 00000 n 
+0000002112 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2214
+%%EOF
