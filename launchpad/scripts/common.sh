@@ -52,7 +52,7 @@ container_like() { podman ps -a --format '{{.Names}}' | grep -E "$1" | head -n1 
 find_host() {
   local re="$1" out="" app pat
   pat="(${re})-[a-z0-9]+\.${PUBLIC_IP//./\\.}\.nip\.io"
-  for app in $("$CLI" application ps --runtime podman 2>/dev/null | awk '$2=="Local"{print $1}' | sort -u); do
+  for app in $("$CLI" application ps --runtime podman 2>&1 | awk '$2=="Local"{print $1}' | sort -u); do
     out="$("$CLI" application info "$app" --runtime podman 2>&1 | grep -oE "$pat" | head -n1 || true)"
     [ -z "$out" ] || break
   done
