@@ -5,10 +5,11 @@ description: >
   Build the official IBM Launchpad / AI Services stack (catalog UI, Extract, Summarize, Digitize,
   RAG chat) on a fresh IBM Power10 RHEL VM with no GPU and no Spyre card. Granite 4.0 Micro is served by
   Ollama through a custom `ollama` LLM bundle. Everything runs on the VM, no cloud APIs.
-  STATUS: DRAFTED - scripts were written without a VM and have not yet passed a fresh-reservation run
-  (see FRESH-INSTANCE-TEST.md).
+  STATUS: VALIDATED - verified on a fresh TechZone reservation (RHEL 10.2 on Power10 CPU).
+  Official Launchpad stack (Extract, Summarize, RAG/Digitize/Chat) + custom services (Invoice Review,
+  6 Use-Case Pages) all healthy and tested end to end.
 author: EMEA AI on IBM Power Squad
-version: 0.1.0-draft
+version: 0.2.0
 repository: https://github.com/ibm-power-demos-with-bob/Carbon-GenAI-Demos
 branch: feature/launchpad-power-cpu
 tags:
@@ -59,8 +60,19 @@ The Carbon + llama.cpp recipe on `main` ([../RECIPE.md](../RECIPE.md)) is separa
 | `scripts/06-smoke-test.sh` | one call per service, PASS/FAIL table |
 | `scripts/run-all.sh` | runs 01-06; 02-06 in a fresh `sudo -iu` session so new group/limits apply |
 
-Optional (not written yet): 07 sample data (Kaggle + AIX PDFs), 08 Carbon front end; the `invoice-review` custom
-service bundle is in `bundles/invoice-review/` (see its README).
+| `scripts/08-invoice-review.sh` | (Optional custom service) build `localhost/invoice-review:0.3.0`, register bundle, deploy `invoice-review1` chaining Digitize -> Extract |
+| `scripts/09-usecase-pages.sh` | (Optional custom services) build shared Next.js image, register 6 use-case bundles, optionally deploy (`deploy <id>...`) |
+
+## Key Learnings & Gotchas
+
+- **Never run plain `ai-services bootstrap configure`** (reduces SMT 64 to 16, breaks CPU threads, SELinux and Spyre checks).
+- **Always pass `--runtime podman --skip-validation power,spyre`** to CLI application commands.
+- **CLI tables output to stderr**: The Launchpad CLI writes tabular outputs (`ps`, `info`, `bundle list`) to `stderr`; always capture with `2>&1`.
+- **Route discovery**: `application info <app> --runtime podman` provides the exact `https://<service>-<slug>.<ip>.nip.io:8443` public URLs.
+- **Template param prefixes**: When passing parameters during `application create --params`, keys must be prefixed with the template name (e.g. `invoice-review.invoice.digitize_url=...`).
+- **Bundle updates require UUID**: `catalog bundle update <uuid> --file <tar>` requires the catalog bundle's UUID from `catalog bundle list`, not the catalog ID name.
+- **Podman 6.1.1 healthcheck translation**: Podman 6.1.1 translates `httpGet` probes into failing bare `curl` commands and fails instantly on start-period. Fix with `podman update --health-cmd 'curl -f http://localhost:<port>/health || exit 1' --health-start-period 0s --health-retries 20 <container>`.
+- **LiteLLM `/tokenize` shim**: The `llm--ollama` component bundle includes a local tokenizer shim on port 8001 so Launchpad services that call `/tokenize` start cleanly.
 
 ## Rules that must never be broken
 

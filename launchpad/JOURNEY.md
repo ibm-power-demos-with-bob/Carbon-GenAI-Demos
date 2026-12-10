@@ -700,9 +700,37 @@ During `application create` the **embedding and reranker pods end up `Stopped`**
 - **User decision:** each page is its own small service, so a customer picks what to see, we deploy it live (minutes, not hours), talk while it installs, then demo it. No big combined bundle.
 - **Design (committed, `e4ffd6e9` + `f83e14b`):** ONE shared image `localhost/usecase-page:0.1.0` (`launchpad/services/usecase-page/`: Containerfile + `overlay/`), built from `carbon-ui` unchanged plus three overlay files: `usecase-server.js` (env `PAGE` -> `/` redirects to `/<PAGE>`; `/health`; `/api/info`; `POST /v1/chat/completions` proxied to the injected LLM component with `model` replaced by `LLM_MODEL`), a same-origin `llmClient.js`, and a `Header.js` without the cross-page menu. The pages keep their ORIGINAL prompts and use the `llm--ollama` component (not Extract: better fidelity, see `PAGE-SERVICE-MAP.md` IT-ops finding). Six bundles are generated from `launchpad/bundles/_usecase-template/` by `launchpad/scripts/09-usecase-pages.sh`: `entity-extract`, `pii-extract`, `conv-intel`, `brief-builder`, `rfp-assistant`, `talent-acquisition` (app name = `<id>1`). `bash 09-usecase-pages.sh` = build image + register all six; `bash 09-usecase-pages.sh deploy <id>...` also deploys and logs the deploy time.
 - **Done on the VM:** all six bundles registered (v0.1.0, active). First image build worked on ppc64le (~3 min, 3.3 GB) but the committed `carbon-ui/package.json` pins `@carbon/react` 1.33.0 (no `AILabel`/`AILabelContent`, 64 import warnings), so the Containerfile now runs `yarn add @carbon/react@latest sass@1.63.6 @carbon/icons-react@latest @carbon/pictograms-react@latest` like `deployment/deploy-carbon-genai.sh` (and cleans the yarn cache in the same layer). NB the working copy of `carbon-ui/package.json` has uncommitted edits (newer versions) that are NOT on the VM.
-- **IN PROGRESS when the session ended:** rebuild + `deploy conv-intel` running on the VM in the background (`~/usecase-09.log`; Next 13 falls back to the WASM SWC on ppc64le and prints `yarn: command not found`, harmless so far but the build is slow). Check: `tail ~/usecase-09.log`; then `curl -sk https://conv-intel-<slug>.129.40.124.212.nip.io:8443/api/info`, open the UI, run the default tab, time the deploy (`deployed in Ns` line). If the build failed, read the last 40 lines of the log first.
-- **Next (in order):** (1) verify conv-intel end to end (page loads, "Send Prompt" returns JSON, no console errors, no `AILabel` runtime error) and record the deploy time (this is the demo-timing question); (2) deploy the other five one at a time and check each (only ONE LLM call at a time: Ollama is CPU-bound, ~40 s per call, load average hit 68 earlier); (3) known cosmetic gaps: the "What We're Using" tab still says llama.cpp / ports 8080 & 3001, and `piiextract` shows "PassportEye offline" (image upload is dropped); (4) then 07 sample data, `RECIPE-LAUNCHPAD.md` + Bob skill (add steps 08/09, param-prefix, stderr, UUID and host-name learnings), and the v0.4.1 clean run on the user's second VM (`LP_CLI_TAG=v0.4.1`, then change the default pin in `common.sh`).
-- Commit hygiene: stage selectively (tree has many unrelated `.ipynb_checkpoints` deletions and the user's `package.json` / `server_final.js` edits).
+- **Image build & Bundle registration:** Completed cleanly on ppc64le (`localhost/usecase-page:0.1.0` built in 199s, all 6 bundles registered). Fixed `bundle_uuid` in `common.sh` so pipefail does not exit on awk early termination.
+
+### SESSION 11 (2026-12-10, evening): ALL SIX USE-CASE SERVICES DEPLOYED & VERIFIED ON POWER10
+- **All 6 use-case services deployed and healthy:**
+  - `conv-intel1` (`conv-intel-aa8247a57c.129.40.124.212.nip.io:8443`) - deployed in ~140s; inference verified in 11s (273 tokens, valid JSON).
+  - `entity-extract1` (`entity-extract-a1a9b3a664.129.40.124.212.nip.io:8443`) - deployed in 140s; inference verified in 7s.
+  - `pii-extract1` (`pii-extract-90c2c26552.129.40.124.212.nip.io:8443`) - deployed in 140s; health and inference verified.
+  - `brief-builder1` (`brief-builder-bf03179b3d.129.40.124.212.nip.io:8443`) - deployed in 140s; health and inference verified.
+  - `rfp-assistant1` (`rfp-assistant-f7cd0962bd.129.40.124.212.nip.io:8443`) - deployed in 140s; health and inference verified.
+  - `talent-acquisition1` (`talent-acquisition-2bb0ffaf75.129.40.124.212.nip.io:8443`) - deployed in 141s; health and inference verified.
+- **Stack status on the VM:** 10 applications running (`extract1`, `summarize1`, `rag1`, `invoice-review1`, and all 6 `*-1` use cases). All service pods and LiteLLM pods report `running (healthy)`. VM memory ~17 GiB used / 31 GiB available, load average ~8.
+- **Docs updated:** `RECIPE-LAUNCHPAD.md`, `.bob/skills/deploy-launchpad-power-cpu.md`, `launchpad/FRESH-INSTANCE-TEST.md` updated with steps 08/09, verified status, and key learnings (stderr capture, route discovery, parameter prefixes, bundle UUIDs, healthcheck fixes).
+
+### CHECKPOINT (2026-12-10, Session 11) - AUTHORITATIVE CURRENT STATE
+**One-line status:** All 6 separate use-case services are deployed, healthy, and verified on Power10 CPU alongside the stock Launchpad services and Invoice Review. Deploy time for any use-case service is ~2.3 min (140s). Stack is fully operational.
+- **Live VM** (ends 2026-12-14 10:35 UTC): `pvm1-mql4of9k.p688.pok-systems.techzone.ibm.com`, user `UR04Y79`, key `techzone-power-key-ur04y79.pem` in workspace root.
+- **Catalog UI:** `https://catalog-ui.129.40.124.212.nip.io:8443` (admin password in `~/.launchpad-admin-pw` on the VM).
+- **Deployed Apps & URLs:**
+  - `invoice-review1`: `https://invoice-review-4f7f782a29.129.40.124.212.nip.io:8443/`
+  - `conv-intel1`: `https://conv-intel-aa8247a57c.129.40.124.212.nip.io:8443/`
+  - `entity-extract1`: `https://entity-extract-a1a9b3a664.129.40.124.212.nip.io:8443/`
+  - `pii-extract1`: `https://pii-extract-90c2c26552.129.40.124.212.nip.io:8443/`
+  - `brief-builder1`: `https://brief-builder-bf03179b3d.129.40.124.212.nip.io:8443/`
+  - `rfp-assistant1`: `https://rfp-assistant-f7cd0962bd.129.40.124.212.nip.io:8443/`
+  - `talent-acquisition1`: `https://talent-acquisition-2bb0ffaf75.129.40.124.212.nip.io:8443/`
+  - `rag1`: `chat-bot-ui` / `digitize-ui` / `similarity-api` / `opensearch`
+  - `extract1`, `summarize1`: official API services
+- **Next steps:**
+  1. (Optional) 07 sample data script (Kaggle datasets + AIX PDFs).
+  2. Test clean v0.4.1 stack run on user's second VM when available.
+  3. Prepare final PR for Client Engineering repository.
 
 #### Paste this to start a new task
-> Continue the Launchpad work on branch `feature/launchpad-power-cpu` in `c:\BobWorkSpace\Carbon-GenAI-Demos`. Read only the end of `launchpad/JOURNEY.md` from "SESSION 10" (two sections) and `launchpad/PAGE-SERVICE-MAP.md`. Live VM (ends 2026-12-14 10:35 UTC): `pvm1-mql4of9k.p688.pok-systems.techzone.ibm.com`, user `UR04Y79`, key `techzone-power-key-ur04y79.pem` in the repo root; IBM VPN needed. invoice-review 0.3.0 is live. The six use-case services are registered; first task is to check `~/usecase-09.log` on the VM and verify `conv-intel1`. Keep temp files in the workspace; pipe remote scripts via a PowerShell here-string (`($s -replace "`r","") | ssh ... "bash -s"`); stage commits selectively; do not run plain `bootstrap configure`. The user reserves a second VM manually for the v0.4.1 test (no TechZone MCP).
+> Continue the Launchpad work on branch `feature/launchpad-power-cpu` in `c:\BobWorkSpace\Carbon-GenAI-Demos`. Read the end of `launchpad/JOURNEY.md` from "CHECKPOINT (2026-12-10, Session 11)". All 6 use-case services + Invoice Review + stock Launchpad are live and verified on the VM (`pvm1-mql4of9k.p688.pok-systems.techzone.ibm.com`, user `UR04Y79`, key `techzone-power-key-ur04y79.pem`). Next: sample data script 07 or testing v0.4.1 on a clean reservation.

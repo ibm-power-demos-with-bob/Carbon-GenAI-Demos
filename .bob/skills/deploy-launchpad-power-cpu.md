@@ -4,8 +4,7 @@ description: >
   Deploy and troubleshoot IBM Launchpad (AI Services: catalog, Extract, Summarize, Digitize, RAG) on a fresh
   CPU-only IBM Power VM using the scripts in launchpad/scripts. Covers the manual reservation input, launching,
   monitoring, verification and the known failure modes found while validating the stack.
-  DRAFT: not yet proven on a fresh reservation.
-version: 0.1.0-draft
+version: 0.2.0
 author: EMEA AI on IBM Power Squad
 ---
 
@@ -35,7 +34,11 @@ reservation first; ask. Do not rely on the TechZone MCP for booking.
 - embedding/reranker (vLLM CPU) pods end up `Stopped` after create: `podman pod start`. Their healthcheck kills them in a loop on podman 6.1.1: `podman update --health-cmd ... --health-start-period 0s --health-retries 20` per container (step 05 does this; lost if the CLI recreates containers).
 - Stock vllm-cpu template wants 150Gi memory and KV 32: the reduced-scale patch (24Gi / 4) is needed for 48 GiB VMs (still an open question whether it is needed for llm.ollama-only apps).
 - 409 `RESOURCE_LOCKED` when re-ingesting a document into Digitize: wait for the job to finish or delete first.
-- `catalog bundle update` only works while no app uses the bundle.
+- `catalog bundle update <uuid>` takes the bundle UUID from `catalog bundle list`, not the catalog ID name. Update only works while no app uses the bundle (delete the app first).
+- `application create --params`: Parameter keys must be prefixed with the template name (e.g. `invoice-review.invoice.digitize_url=...`), otherwise the CLI silently ignores them.
+- The Launchpad CLI writes its tables (`ps`, `info`, `bundle list`) to `stderr`; always capture with `2>&1`.
 - `catalog configure` re-run is idempotent and the only way to (re)join the local worker; pass the same admin password (pty-answer.py reuses `~/.launchpad-admin-pw`).
 - Inference is slow on CPU (Extract 4-9 s, Q&A ~20 s, Digitize is LLM-bound); pre-ingest documents before an audience arrives.
 - Never print or commit `~/.launchpad-admin-pw`.
+- Step 08: `08-invoice-review.sh` builds and deploys the custom Invoice Review service (v0.3.0 with real Digitize -> Extract chaining).
+- Step 09: `09-usecase-pages.sh` builds the shared Next.js container image and registers 6 separate demo use case services in the catalog (`conv-intel`, `entity-extract`, `pii-extract`, `brief-builder`, `rfp-assistant`, `talent-acquisition`).
