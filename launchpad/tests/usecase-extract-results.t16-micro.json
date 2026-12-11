@@ -1,0 +1,434 @@
+[
+  {
+    "dataset": "briefbuilder/DEFAULTS",
+    "fields": 9,
+    "chars": 1573,
+    "status": 200,
+    "extraction": {
+      "brief_title": "Smart Route Optimizer Launch Brief",
+      "campaign_objective": "Introduce the Smart Route Optimizer feature to Operations directors, dispatch managers, and logistics transformation leads at mid-sized transport and distribution companies in the UK and Northern Europe, emphasizing its ability to reduce fuel usage, improve delivery reliability, and streamline planning processes.",
+      "target_audience": "Operations directors, dispatch managers, and logistics transformation leads at mid-sized transport and distribution companies in the UK and Northern Europe",
+      "key_message": "Smart Route Optimizer uses AI to recommend more efficient delivery routes, reducing fuel usage and late deliveries while helping dispatchers plan faster.",
+      "supporting_messages": "1. Runs recommendations inside your existing planning workflow\n2. Provides explanations for suggested route changes\n3. Designed for companies that need data to stay within their own environment",
+      "tone_and_style_guidance": "Confident, practical, business-focused tone with clear, concise, enterprise B2B marketing language; avoid hype, buzzwords, and unsupported claims",
+      "call_to_action": "Try Smart Route Optimizer today and see how it can help your team reduce fuel costs, improve delivery reliability, and streamline planning processes.",
+      "channels_and_assets": "Digital marketing, email campaigns, webinars, case studies, and product demonstrations",
+      "success_measures": "Reduction in fuel usage, improvement in delivery reliability, increase in customer satisfaction, and adoption rate of the Smart Route Optimizer feature"
+    },
+    "usage": {
+      "input_tokens": 718,
+      "output_tokens": 308,
+      "total_tokens": 1026
+    },
+    "seconds": 20.7
+  },
+  {
+    "dataset": "briefbuilder/EVENT_CAMPAIGN",
+    "fields": 9,
+    "chars": 1276,
+    "status": 200,
+    "extraction": {
+      "brief_title": "Future of Manufacturing Summit Presence",
+      "event_objective": "Generate qualified meetings and pipeline for our industrial AI monitoring solution",
+      "audience_and_personas": "Plant managers, heads of operations, digital transformation leads, and manufacturing IT leaders",
+      "core_event_message": "AI-powered equipment anomaly detection running on-premises",
+      "preevent_plan": "Build awareness before the keynote session",
+      "atevent_plan": "Book executive meetings at the event and drive post-event demo requests",
+      "postevent_followup": "Follow up with meeting attendees and demo requesters",
+      "content_and_asset_needs": "Email, LinkedIn paid and organic, SDR outreach, landing page, event signage and booth messaging",
+      "success_measures": "Number of executive meetings booked, demo requests received, engagement metrics on pre-event content, post-event follow-up conversions"
+    },
+    "usage": {
+      "input_tokens": 667,
+      "output_tokens": 189,
+      "total_tokens": 856
+    },
+    "seconds": 12.9
+  },
+  {
+    "dataset": "briefbuilder/PARTNER_ENABLEMENT",
+    "fields": 9,
+    "chars": 1166,
+    "status": 200,
+    "extraction": {
+      "brief_title": "Joint Solution Launch Enablement Brief",
+      "launch_objective": "Enable NorthBridge sales and marketing teams to position the joint solution to financial services clients",
+      "target_audience": "Banking operations leaders, compliance teams, and transformation sponsors",
+      "joint_value_proposition": "1. Faster document-heavy process modernization\n2. Stronger governance and auditability\n3. Lower risk by keeping sensitive information within controlled environments",
+      "positioning_guidance": "Messaging must reflect both brands, claims must stay conservative and credible",
+      "partner_messaging_themes": "1. Collaborative, trusted-advisor, enterprise-ready\n2. Process efficiency and modernization\n3. Security and compliance",
+      "recommended_assets": "Clear positioning statement, Sales talk track, Campaign themes for partner outreach, Recommended launch assets",
+      "suggested_cta": "Position the joint solution to financial services clients",
+      "execution_notes": "Messaging must reflect both brands, claims must stay conservative and credible. Output should be useful for internal enablement first, then adaptable for external use"
+    },
+    "usage": {
+      "input_tokens": 633,
+      "output_tokens": 230,
+      "total_tokens": 863
+    },
+    "seconds": 13.8
+  },
+  {
+    "dataset": "convintel/DEFAULTS",
+    "fields": 10,
+    "chars": 4468,
+    "status": 200,
+    "extraction": {
+      "conversation_summary": "Thomas Müller from Deutsche FinTech Solutions discussed the need for improved lead generation, particularly in the DACH region, and explored how G2's Buyer Intent data could help identify prospects actively researching payment processing solutions. The client is interested in a pilot of the Professional Intent package and a proposal including case studies and GDPR compliance information.",
+      "industry_classification": "Finance",
+      "calltoaction": "Send Proposal",
+      "client_name": "Thomas Müller",
+      "client_company": "Deutsche FinTech Solutions",
+      "client_role": "Not explicitly stated",
+      "budget_range": "€50,000",
+      "timeline": "Next Thursday at 10:00 CET",
+      "key_pain_points": "Lead generation challenges, particularly in the DACH region, and the need for warmer leads to improve sales conversion rates.",
+      "competitors_mentioned": "Not explicitly mentioned"
+    },
+    "usage": {
+      "input_tokens": 1343,
+      "output_tokens": 190,
+      "total_tokens": 1533
+    },
+    "seconds": 27.6
+  },
+  {
+    "dataset": "convintel/SALES_CALL",
+    "fields": 12,
+    "chars": 3505,
+    "status": 200,
+    "extraction": {
+      "conversation_summary_english": "The customer was extremely frustrated due to a long wait time and a complete system outage affecting 30 employees, causing significant financial loss. The issue was escalated to the technical team, resolved by rolling back an automatic update, and the customer was compensated with a two-week credit.",
+      "original_language": "English",
+      "initial_sentiment": "Frustrated",
+      "final_sentiment": "Satisfied",
+      "sentiment_journey": "The customer's frustration decreased as the issue was escalated, resolved, and compensated for.",
+      "urgency_level": "Critical",
+      "issue_category": "Technical Outage",
+      "resolution_status": "Resolved",
+      "customer_satisfaction": "Satisfied",
+      "business_impact": "Significant financial loss due to the system outage affecting all business operations.",
+      "compensation_offered": "Two-week credit added to the next billing cycle.",
+      "followup_required": "No"
+    },
+    "usage": {
+      "input_tokens": 1496,
+      "output_tokens": 205,
+      "total_tokens": 1701
+    },
+    "seconds": 31.9
+  },
+  {
+    "dataset": "convintel/SUPPORT_TICKET",
+    "fields": 12,
+    "chars": 5378,
+    "status": 200,
+    "extraction": {
+      "meeting_summary": "The team finalized the Q2 roadmap and made key decisions about the mobile app redesign, including a phased approach to launch and a compromise on navigation design. They also discussed the AI features roadmap for Q3, with technical feasibility and cost optimization as priorities.",
+      "meeting_type": "Planning",
+      "key_decisions_made": "1. Adopt a phased approach for the mobile app launch, with initial features in May and performance upgrades in June. 2. Use bottom navigation for the mobile app based on user testing and analytics. 3. Prioritize AI-powered search and recommendations for Q3, with technical feasibility and cost optimization as key considerations.",
+      "action_item_1": "Marcus Weber | Technical implementation of the phased mobile app launch, with initial launch on May 15th and performance upgrade by June 30th.",
+      "action_item_2": "Lisa Anderson | Finalize bottom navigation designs by next Tuesday.",
+      "action_item_3": "Marcus Weber | Prepare a detailed technical proposal for AI features with cost estimates by April 15th.",
+      "action_item_4": "James O'Brien | Work on the business case and ROI projections for AI features.",
+      "action_item_5": "Marcus Weber | Assign Chen Li to lead the infrastructure optimization project, with weekly progress reports.",
+      "open_questions": "1. Infrastructure costs and optimization potential.",
+      "key_priorities": "1. Phased mobile app launch. 2. Navigation design. 3. AI features roadmap for Q3.",
+      "next_meeting": "April 22nd, 10:00-11:30 AM CET",
+      "budgetresource_concerns": "40% increase in cloud spending due to user base growth, requiring optimization or budget increase."
+    },
+    "usage": {
+      "input_tokens": 1657,
+      "output_tokens": 370,
+      "total_tokens": 2027
+    },
+    "seconds": 43.6
+  },
+  {
+    "dataset": "rfpassistant/DEFAULTS",
+    "fields": 6,
+    "chars": 1744,
+    "status": 200,
+    "extraction": {
+      "opportunity_fit_summary": "The RFP aligns well with IBM's core strengths in hybrid cloud, AI, security, and compliance, particularly for regulated environments. IBM's expertise in sovereign or on-premises deployment, strong security controls, and managed services makes it a strong fit for the National Digital Services Authority's requirements.",
+      "bid__nobid_recommendation": "Bid",
+      "key_win_themes": "1. Sovereign or on-premises deployment for regulatory compliance 2. Advanced security, auditability, and role-based access controls 3. Integrated service transition and managed support for minimal disruption",
+      "risks_and_gaps": "Address potential gaps in detailed integration requirements with existing case management systems and ensure the proposal clearly outlines the transition plan and managed support services.",
+      "suggested_executive_summary": "IBM is well-positioned to deliver a sovereign AI infrastructure modernization solution for the National Digital Services Authority. Leveraging our hybrid cloud platform, AI and data capabilities, and robust security framework, we can provide a scalable, secure, and compliant solution that supports the authority's mission-critical operations. Our proposal will detail a phased implementation approach, ensuring minimal disruption to existing services, and include comprehensive managed support to maintain operational excellence. We are committed to delivering a solution that not only meets but exceeds the authority's technical and security requirements, positioning them for enhanced citizen service delivery and regulatory compliance.",
+      "recommended_next_steps": "1. Conduct a detailed technical scoping workshop with the National Digital Services Authority to align on integration requirements and security controls. 2. Develop a comprehensive proposal that outlines the technical fit, security framework, and delivery capabilities, including a phased implementation plan and managed support services. 3. Prepare a joint technical review session with the authority to validate the proposal against their requirements. 4. Finalize the proposal package and submit it before the deadline on 30 June."
+    },
+    "usage": {
+      "input_tokens": 669,
+      "output_tokens": 392,
+      "total_tokens": 1061
+    },
+    "seconds": 20.1
+  },
+  {
+    "dataset": "rfpassistant/PROPOSAL_DRAFTING",
+    "fields": 8,
+    "chars": 1415,
+    "status": 200,
+    "extraction": {
+      "proposal_title": "EuroRetail Group - Hybrid Cloud Operations Transformation",
+      "executive_summary": "IBM offers a comprehensive solution to modernize EuroRetail Group's fragmented infrastructure, enabling a seamless hybrid cloud operating model that enhances operational efficiency, resilience, and scalability. Our approach integrates advanced AI and automation services with robust security and governance frameworks, ensuring a future-ready platform for AI-driven retail innovation.",
+      "client_challenges": "EuroRetail Group seeks to modernize its fragmented infrastructure across store, distribution, and head-office environments. The selected partner must design a hybrid cloud operating model, migrate priority workloads, improve resilience, and support future AI-enabled retail operations while minimizing disruption to operations and achieving measurable efficiency gains.",
+      "proposed_solution": "IBM's solution encompasses a phased hybrid cloud transformation, application modernization, and AI and automation services. This includes a discovery and current-state assessment, a hybrid cloud target architecture, a migration roadmap with phased implementation, a security and operational governance model, and managed services for ongoing optimization.",
+      "delivery_approach": "The proposed solution will be delivered in a phased approach, starting with a discovery and current-state assessment to understand the existing infrastructure and workloads. This will be followed by the design of a hybrid cloud target architecture and a detailed migration roadmap. The implementation will be staged to minimize disruption, with a focus on achieving resilience and efficiency gains. Post-implementation, ongoing optimization and governance will be supported through managed services.",
+      "differentiators": "IBM's hybrid cloud transformation capabilities, AI and automation services, and managed infrastructure services provide a unique value proposition. Our extensive experience in delivering hybrid cloud solutions across various industries ensures a scalable and secure platform. Additionally, our consulting-led transformation programmes support the strategic execution required for successful modernization.",
+      "commercial_positioning": "IBM's solution offers a compelling commercial value proposition, including significant cost savings through optimized operations, enhanced resilience, and scalability for future AI-driven retail innovations. Our hybrid cloud and AI services are designed to drive efficiency and support long-term growth, making us the ideal partner for EuroRetail Group's transformation journey.",
+      "call_to_action": "We invite EuroRetail Group to partner with IBM to transform its hybrid cloud operations, unlocking new efficiencies and paving the way for future AI-enabled retail innovations. Together, we can achieve a seamless modernization of your infrastructure, ensuring a resilient and scalable platform for your business growth."
+    },
+    "usage": {
+      "input_tokens": 619,
+      "output_tokens": 489,
+      "total_tokens": 1108
+    },
+    "seconds": 22.4
+  },
+  {
+    "dataset": "rfpassistant/EXEC_SUMMARY_COMPLIANCE",
+    "fields": 8,
+    "chars": 1420,
+    "status": 200,
+    "extraction": {
+      "executive_summary": "IBM is a leader in providing AI, automation, consulting, and enterprise technology solutions for regulated organizations. Our expertise in document processing, data governance, and financial services transformation positions us uniquely to deliver an Intelligent Document Operations Platform that streamlines Northbank's onboarding, servicing, and compliance-heavy operations. IBM's solution will provide automated classification, data extraction, workflow routing, and auditable controls, ensuring secure and compliant document handling for regulated use cases.",
+      "client_objectives": "Streamline onboarding, servicing, and compliance-heavy operations; ensure secure and compliant document handling for regulated use cases.",
+      "proposed_response_strategy": "IBM will position our Intelligent Document Operations Platform as the industry-leading solution for Northbank, emphasizing its ability to automate document processing, provide secure and auditable controls, and integrate seamlessly with existing systems. We will highlight our proven track record in financial services transformation and data governance.",
+      "compliance_matrix__governance": "IBM's platform will provide robust governance and audit trail capabilities, ensuring all document processing activities are traceable and compliant with regulatory requirements.",
+      "compliance_matrix__security": "The solution will be securely deployed with role-based access controls, protecting sensitive data and maintaining the confidentiality, integrity, and availability of Northbank's information assets.",
+      "compliance_matrix__integration": "IBM's platform will integrate seamlessly with Northbank's core banking and case management systems, enabling efficient data exchange and workflow automation across the organization.",
+      "compliance_matrix__delivery_and_support": "IBM will provide comprehensive implementation services, training, and operational support to ensure a smooth transition and long-term success of the Intelligent Document Operations Platform.",
+      "proof_points_to_highlight": "IBM's extensive experience in document processing, data governance, and financial services transformation; our AI-assisted classification and extraction capabilities; and our scalable architecture to accommodate future growth and additional use cases."
+    },
+    "usage": {
+      "input_tokens": 638,
+      "output_tokens": 390,
+      "total_tokens": 1028
+    },
+    "seconds": 19.1
+  },
+  {
+    "dataset": "talentacquisition/DEFAULTS",
+    "fields": 8,
+    "chars": 1433,
+    "status": 200,
+    "extraction": {
+      "job_title": "Senior AI Solutions Architect",
+      "role_summary": "We are seeking a senior client-facing architect to join our Enterprise Technology Sales team. This role requires a strong background in enterprise architecture, AI/data platforms, and hybrid cloud solutions. The ideal candidate will collaborate with sales, consulting, and technical delivery teams to shape AI and hybrid cloud opportunities for enterprise customers, leading technical discovery sessions, translating business needs into solution architectures, and supporting proposals and executive presentations.",
+      "key_responsibilities": "Lead technical discovery with prospective clients\nTranslate business needs into solution architectures\nSupport proposals, workshops, and executive presentations\nWork with delivery teams to ensure solution feasibility\nContribute to reusable assets and technical thought leadership",
+      "required_qualifications": "Enterprise architecture experience\nAI / data platform knowledge\nHybrid cloud and integration experience\nStrong stakeholder communication skills\nExperience supporting complex bids or transformation programmes",
+      "preferred_qualifications": "Financial services or public sector experience\nKnowledge of regulated environments\nExperience with Red Hat OpenShift, watsonx, or automation platforms",
+      "diversity_and_inclusion_statement": "We are committed to building a diverse and inclusive team. We welcome candidates of all backgrounds, identities, and experiences to apply. Our goal is to create a workplace where everyone feels valued, respected, and empowered to contribute their unique perspectives.",
+      "compensation_and_benefits": "This role offers a competitive salary commensurate with experience, as well as a comprehensive benefits package including health, retirement, and professional development opportunities.",
+      "call_to_action": "If you are a senior architect with a passion for AI and hybrid cloud solutions and are looking to make an impact in enterprise technology, we would love to hear from you. Please submit your resume and a cover letter highlighting your relevant experience and why you are interested in this opportunity."
+    },
+    "usage": {
+      "input_tokens": 602,
+      "output_tokens": 380,
+      "total_tokens": 982
+    },
+    "seconds": 18.2
+  },
+  {
+    "dataset": "talentacquisition/RESUME_SEARCH",
+    "fields": 7,
+    "chars": 1815,
+    "status": 200,
+    "extraction": {
+      "search_summary": "The candidate pool includes four professionals with diverse expertise in AI solutions architecture, hybrid cloud/enterprise platforms, and client-facing communication. Candidates have experience in bid support, workshops, and technical discovery, aligning with the hiring team's requirements.",
+      "candidate_1_summary": "Priya Nair is a Senior Data Engineer with 8 years of experience in cloud data platforms, ETL modernization, and analytics architecture. She has delivered regulated data transformation work in banking and insurance, demonstrating strong SQL, Python, Azure, Databricks, stakeholder workshops, and delivery leadership skills.",
+      "candidate_2_summary": "Daniel Weber is an AI Platform Consultant with 6 years of experience focusing on enterprise AI platform deployments, MLOps, container platforms, and model governance. He has expertise in OpenShift, Python, prompt evaluation, and AI operating models, with experience in manufacturing and public sector clients.",
+      "candidate_3_summary": "Sofia Martinez is a Solutions Architect with 10 years of experience leading discovery, architecture design, and proposal support for hybrid cloud programs. She has strong executive communication, multi-country delivery coordination, security-by-design, and application modernization background.",
+      "candidate_4_summary": "James Holloway is a Technical Consultant with 5 years of experience supporting workflow automation, document processing, and case management solutions. He has experience in pre-sales demos, implementation support, training materials, and client workshops, with strong communication skills and growing architecture experience.",
+      "best_match_candidates": "Daniel Weber (AI Platform Consultant) and Sofia Martinez (Solutions Architect) best match the search criteria due to their expertise in AI solutions architecture, hybrid cloud/enterprise platforms, and strong client-facing communication.",
+      "suggested_search_tags": "AI solutions architecture, hybrid cloud, enterprise platform, client-facing communication, technical discovery, bid support, workshops"
+    },
+    "usage": {
+      "input_tokens": 701,
+      "output_tokens": 386,
+      "total_tokens": 1087
+    },
+    "seconds": 22.6
+  },
+  {
+    "dataset": "talentacquisition/SHORTLIST_INTERVIEW",
+    "fields": 8,
+    "chars": 1094,
+    "status": 200,
+    "extraction": {
+      "shortlist_recommendation": "Recommend moving forward with Candidate C and Candidate A for interview, as they best meet the priority criteria.",
+      "candidate_a_assessment": "Strong data and regulated industry background, good architecture credibility, less explicit pre-sales/ executive workshop evidence.",
+      "candidate_b_assessment": "Strong AI platform and OpenShift experience, good governance, slightly less enterprise architecture breadth.",
+      "candidate_c_assessment": "Strong client-facing architecture, proposal support, hybrid cloud transformation background, excellent executive communication, less explicit hands-on AI platform depth.",
+      "recommended_interview_focus": "Evaluate client-facing communication, proposal support, hybrid cloud transformation experience, and executive communication skills.",
+      "suggested_interview_questions": "Describe a complex client-facing AI solution you designed and delivered. How do you prepare and present proposals to executives? Share an example of a hybrid cloud transformation you led. How do you communicate technical concepts to non-technical stakeholders?",
+      "hiring_risks__watchouts": "Ensure candidates have proven ability to support executive workshops and proposals, and can demonstrate client-facing communication skills. Verify experience in regulated or enterprise environments if required.",
+      "nextstep_recommendation": "Schedule interviews for Candidate C and Candidate A, followed by a decision meeting to select the final candidate."
+    },
+    "usage": {
+      "input_tokens": 564,
+      "output_tokens": 266,
+      "total_tokens": 830
+    },
+    "seconds": 16
+  },
+  {
+    "dataset": "piiextract/DEFAULTS",
+    "fields": 8,
+    "chars": 631,
+    "status": 200,
+    "extraction": {
+      "person_name": "Sophie Müller",
+      "email_address": "sophie.mueller@email.de",
+      "phone_number": "+49 30 12345678",
+      "credit_card_number": "5425233430109903",
+      "transaction_amount": "€1,200",
+      "transaction_location": "a restaurant in Paris",
+      "transaction_date": "30th March 2023",
+      "person_location": "Berlin"
+    },
+    "usage": {
+      "input_tokens": 510,
+      "output_tokens": 98,
+      "total_tokens": 608
+    },
+    "seconds": 9
+  },
+  {
+    "dataset": "piiextract/PASSPORT_VERIFICATION",
+    "fields": 11,
+    "chars": 402,
+    "status": 422,
+    "extraction": {
+      "error": {
+        "code": "EXTRACTION_VALIDATION_FAILED",
+        "message": "Model output failed schema validation: Model output failed schema validation after one retry: None is not of type 'string'; None is not of type 'string'",
+        "status": 422
+      }
+    },
+    "seconds": 16.5
+  },
+  {
+    "dataset": "piiextract/DOCUMENT_SCAN",
+    "fields": 7,
+    "chars": 1229,
+    "status": 200,
+    "extraction": {
+      "person_name": "Anna Kowalski",
+      "email_address": "anna.kowalski@techcorp.eu",
+      "phone_number": "+48 22 123 4567",
+      "job_titlerole": "Lead developer",
+      "office_location": "Berlin",
+      "date": "15 January 2024",
+      "record_count": "125,000 records, 89,000 subscribers"
+    },
+    "usage": {
+      "input_tokens": 603,
+      "output_tokens": 94,
+      "total_tokens": 697
+    },
+    "seconds": 10.8
+  },
+  {
+    "dataset": "entextract/DEFAULTS",
+    "fields": 4,
+    "chars": 877,
+    "status": 200,
+    "extraction": {
+      "title": "The Hunger Games",
+      "author": "Suzanne Collins",
+      "price": "5.09",
+      "rating": "4.33"
+    },
+    "usage": {
+      "input_tokens": 469,
+      "output_tokens": 40,
+      "total_tokens": 509
+    },
+    "seconds": 6.2
+  },
+  {
+    "dataset": "entextract/IT_OPS_SCENARIOS.italian_emotional",
+    "fields": 13,
+    "chars": 1314,
+    "status": 200,
+    "extraction": {
+      "english_summary": "The reporting system is completely broken and unable to generate the monthly report for the Vice President. The VP requested the report last week and it is critical for a meeting tomorrow. Without the report, Marco could lose his job, which would have severe financial consequences.",
+      "sender_name": "Marco Rossi",
+      "sender_role": "Analyst Sales",
+      "business_area": "Sales",
+      "issue_type": "System Unavailable",
+      "affected_system": "Reporting System",
+      "error_message": "Database connection error - timeout after 30 seconds",
+      "time_first_encountered": "Not specified",
+      "deadline": "Tomorrow morning at 9:00",
+      "business_impact": "The VP meeting tomorrow requires the report to be ready, otherwise Marco's job is at risk.",
+      "emotional_state": "Stressed",
+      "true_priority": "Critical"
+    },
+    "usage": {
+      "input_tokens": 967,
+      "output_tokens": 191,
+      "total_tokens": 1158
+    },
+    "seconds": 25.7
+  },
+  {
+    "dataset": "entextract/IT_OPS_SCENARIOS.french_professional",
+    "fields": 14,
+    "chars": 1999,
+    "status": 200,
+    "extraction": {
+      "english_summary": "A critical technical issue has been reported in the logistics warehouse system affecting Entrepot B. The temperature monitoring system has failed, leading to a potential explosion risk of pressurized aerosol products. Immediate response is required to restore temperature control, verify inventory data, and validate the climate control system to prevent a major safety incident and resume shipments.",
+      "sender_name": "Sophie Lefebvre",
+      "sender_role": "Logistic Manager",
+      "business_area": "Logistics",
+      "issue_type": "Technical",
+      "affected_system": "Module de contrôle climatique et inventaire (WMS-Climate-Control v3.2)",
+      "error_code": "TEMP_SENSOR_FAIL_0x4A7B",
+      "time_first_encountered": "14:30 CET aujourd'hui",
+      "response_deadline": "2 heures",
+      "business_impact": "The system can no longer monitor or regulate temperature in storage area C, which contains 2,400 pressurized aerosol products. This affects the ability to ship 15 customer orders valued at €47,000 and risks non-compliance with hazardous materials storage regulations.",
+      "safety_risk": "Potential explosion of pressurized aerosol products due to temperature exceeding 45°C, posing a significant safety hazard.",
+      "financial_impact": "€47,000 in lost shipments and potential regulatory fines for non-compliance with hazardous materials storage regulations.",
+      "true_priority": "Critical",
+      "suggested_solution_area": "Sensor hardware and climate control system"
+    },
+    "usage": {
+      "input_tokens": 1152,
+      "output_tokens": 330,
+      "total_tokens": 1482
+    },
+    "seconds": 34.3
+  },
+  {
+    "dataset": "entextract/LOGISTICS_QUOTE_SCENARIO",
+    "fields": 15,
+    "chars": 1023,
+    "status": 200,
+    "extraction": {
+      "english_summary": "The company BüroExpress GmbH requires a quote for transporting 2,400 reams of A4 copy paper (80g/m²) from Hamburg, Germany to Warsaw, Poland. The delivery must be completed within 5 business days, with full load securing, delivery at ramp, and necessary documentation.",
+      "customer_name": "Klaus Muller",
+      "customer_role": "Einkaufsleiter",
+      "company_name": "BüroExpress GmbH",
+      "product_type": "A4 Kopierpapier, 80g/m²",
+      "product_quantity": "2.400 Ries",
+      "calculated_cartons": "480",
+      "standard_pallet_dimensions": "120cm x 80cm",
+      "calculated_pallet_height": "6 cm",
+      "number_of_pallets_required": "7",
+      "pickup_location": "Hamburg, Deutschland (Lager Harburger Straße 145)",
+      "delivery_location": "Warschau, Polen (Bürokomplex Marszałkowska 142)",
+      "delivery_deadline": "innerhalb von 5 Werktagen",
+      "special_requirements": "Vollständige Ladungssicherung erforderlich, Lieferung an Laderampe (keine Entladehilfe vor Ort), Benötigen Frachtbrief und Lieferschein, Zahlung auf Rechnung (30 Tage Zahlungsziel)",
+      "payment_terms": "Zahlung auf Rechnung (30 Tage Zahlungsziel)"
+    },
+    "usage": {
+      "input_tokens": 943,
+      "output_tokens": 333,
+      "total_tokens": 1276
+    },
+    "seconds": 23.7
+  }
+]

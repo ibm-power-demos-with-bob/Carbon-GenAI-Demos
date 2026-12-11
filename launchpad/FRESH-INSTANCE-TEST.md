@@ -44,3 +44,38 @@ Steps 1-5 = ~25 min from `remote-launch.sh` to a running stack. Smoke test after
 - Full re-run of `run-all.sh` from step 1 on a clean VM with the final scripts (the fixes were only exercised on steps 4-6 and 8 re-runs).
 - Visual check of the invoice-review UI in a browser (queue -> review -> export).
 - 07 sample data not written; `RECIPE-LAUNCHPAD.md` and the Bob skill still say "unverified" in places; swap mock extraction for Digitize -> Extract.
+
+---
+
+# Run 2 (2026-12-11): upstream v0.4.1 + Granite 4.2 + thread cap
+
+| Item | Value |
+|---|---|
+| TechZone request / environment | `6b1aecd0bd9bc48069b2c69d` / `6b1aecd5ddeca0cd6f6c4c82` ("Test v0.4 Launchpad", ends 2026-12-14 18:20 UTC) |
+| Host | `pvm1-2f8qig9k.p1387.pok-systems.techzone.ibm.com` (129.40.98.211), user `U7J9N6M`, RHEL 10.2, 8 vCPU (64 logical), 48 GiB. Needs the IBM VPN. |
+| Upstream | `IBM/project-ai-services` latest tag **v0.4.1** (vLLM patch applied cleanly) |
+
+**Pass 1 (v0.4.1 + granite4 micro, defaults of the time):** steps 1-6 passed in 25 min, smoke test all PASS.
+**Pass 2 (this branch, Granite 4.2 3B default):** apps deleted, `ollama rm` old alias, re-run from step 3: steps 3-6 passed in 14 min, smoke test all PASS (extract 4 s, summarize 3 s). 08 invoice-review and 09 use-case pages deployed; `/api/hello` 1.4 s. 07 sample data: 7/7 PDFs ingested (24 s each) after the fixes below; RAG chat answered from the ingested invoices in 17 s.
+
+## Findings (all fixed in the repo)
+1. **Ollama default threads are the biggest performance bug**: all 64 logical CPUs on 8 SMT-8 cores. Generation tok/s at `num_thread` 16 vs 64: granite4 micro 32 vs 0.7, granite4.2:3b 36 vs 9, granite4.2:8b 20 vs 7. 12-24 are all fine. Full 19-dataset Extract suite: **1203 s -> 395 s**, and the 233 s / 254 s outliers (EVENT_CAMPAIGN, LOGISTICS_QUOTE, a 413) disappear. `03-ollama.sh` now defaults `LP_OLLAMA_NUM_THREAD=16`.
+2. **Granite 4.2 on Ollama v0.17.6 (ppc64le)** ships `TEMPLATE {{ .Prompt }}` (no chat format) and the model thinks by default. Through the Extract API that gave 422 (`Output is not valid JSON`) and 413 (reserved output tokens used up). Fix: `launchpad/ollama/granite4.2.Modelfile.tmpl` (ChatML, generation prompt ends with `<think></think>`, stop `<|im_end|>`, `num_thread`). `03-ollama.sh` uses it for any `granite4.2:*` base model.
+3. **07 sample data on v0.4.1**: ingestion with `output_format=md` fails (`Invalid JSON ... txt_json or tab_json is None`, markdown parsed as JSON): use `json`. The status poll also compared a two-line string (`completed\ncompleted`, job + document) so every job waited the full timeout: now first match only, timeout `LP_INGEST_TIMEOUT` default 600 s. Failed documents stay in the library and make a re-run skip them: `DELETE /v1/documents/{id}` first.
+4. Embedding/reranker (vLLM CPU) pods restarted ~4 times in the first 10 minutes after create (health-start-period fix present, still flapping while CPU is busy); ingestion jobs run in that window failed with `embedding ... /tokenize` connection errors. Wait until `restarts` stops growing, or re-run 07.
+5. Chat returns "No documents found in the knowledge base" for terse questions (reranker scores 0.15-0.25 for invoice chunks, below its relevance cut-off) without calling the LLM; natural, table-oriented questions get an answer. Retrieval/rerank work, so not a model issue.
+
+## Model comparison (full Extract suite, 19 datasets, `launchpad/tests/usecase-extract-check.js`, results in `launchpad/tests/usecase-extract-results.*.json`)
+| Model (num_thread 16) | Total | HTTP 200 | Italian `true_priority` (must be Medium) | French (must be Critical) | Notes |
+|---|---|---|---|---|---|
+| granite4 micro (old default) | 395 s | 18/19 | Critical (wrong) | Critical | PASSPORT 422 |
+| **granite4.2:3b (new default)** | 417 s | 18/19 | **Medium** | Critical | PASSPORT 413 |
+| granite4.2:8b | 996 s | 18/19 | Medium | Critical | only model that passes PASSPORT; fails talent DEFAULTS (413); 40-90 s per call |
+| granite4 micro, num_thread 64 (before) | 1203 s | 17/19 | Critical | Critical | |
+
+Decision: 3B default (same speed as micro, follows the judgement rules). 8B is opt-in: `LP_OLLAMA_BASE_MODEL=granite4.2:8b LP_LLM_MODEL_ALIAS=ibm-granite/granite-4.2-8b` (the bundle lists both). Granite 4.2 30B (18+ GB) not tried: unusable on 8 cores. Direct-to-Ollama check with the raw template (wrong chat format) is in `launchpad/tests/model-compare.sh`.
+
+## Still open
+- Browser check of the invoice-review UI and the six use-case pages with the 3B model.
+- A from-scratch run of `run-all.sh` (steps 1-6) with the final defaults; this VM went 1-6 on the old defaults, then 3-6 on the new ones.
+- Ollama `num_ctx` is 4096 while the bundle advertises `maxModelLen` 32768 (long prompts are cut by Ollama, not rejected).
