@@ -55,7 +55,7 @@ for pdf in "${PDF_FILES[@]}"; do
   # Submit ingestion job
   RESP="$(curl -ks -X POST \
     -F "files=@$pdf" \
-    "$DIGITIZE_URL/v1/jobs?operation=ingestion&output_format=md&job_name=sample-ingest-$fname" 2>/dev/null || true)"
+    "$DIGITIZE_URL/v1/jobs?operation=ingestion&output_format=json&job_name=sample-ingest-$fname" 2>/dev/null || true)"
 
   JOB_ID="$(echo "$RESP" | grep -oE '"job_id":"[a-f0-9-]+"' | cut -d'"' -f4 || true)"
   if [ -z "$JOB_ID" ]; then

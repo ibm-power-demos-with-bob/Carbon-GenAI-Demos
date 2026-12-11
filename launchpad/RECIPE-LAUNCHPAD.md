@@ -53,8 +53,8 @@ The Carbon + llama.cpp recipe on `main` ([../RECIPE.md](../RECIPE.md)) is separa
 | Script | What it does |
 |---|---|
 | `scripts/01-host-prep.sh` | packages, linger, user podman socket, `sentient` group + limits, SELinux module (+ udica templates) |
-| `scripts/02-build-cli.sh` | build `ai-services` CLI from tag v0.4.0 (+ vLLM reduced-scale patch, `LP_APPLY_VLLM_PATCH=0` to skip) |
-| `scripts/03-ollama.sh` | Ollama container, `granite4`, alias `ibm-granite/granite-4.0-micro` |
+| `scripts/02-build-cli.sh` | build `ai-services` CLI from tag v0.4.1 (+ vLLM reduced-scale patch, `LP_APPLY_VLLM_PATCH=0` to skip) |
+| `scripts/03-ollama.sh` | Ollama container, `granite4.2:3b` (ChatML Modelfile, thinking off, `num_thread` 16), alias `ibm-granite/granite-4.2-3b`. 8B: `LP_OLLAMA_BASE_MODEL=granite4.2:8b LP_LLM_MODEL_ALIAS=ibm-granite/granite-4.2-8b` |
 | `scripts/04-catalog.sh` | `catalog configure` (pty password wrapper), `catalog login`, register `ollama` bundle |
 | `scripts/05-apps.sh` | create extract1 / summarize1 / rag1, start Stopped pods, healthcheck fix, wait healthy |
 | `scripts/06-smoke-test.sh` | one call per service, PASS/FAIL table |

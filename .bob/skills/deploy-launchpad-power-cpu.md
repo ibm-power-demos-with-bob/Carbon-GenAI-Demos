@@ -29,7 +29,10 @@ reservation first; ask. Do not rely on the TechZone MCP for booking.
 - `Linger=no` by default: without `loginctl enable-linger` the user's containers die when the last session closes.
 - `catalog-backend` stuck in "Created" with `crun ... keycreate`: SELinux module missing; needs `ai_services_nonroot_policy.cil` AND the udica `base_container.cil` + `net_container.cil` in one `semodule -i`.
 - Containers reach Ollama at `http://host.containers.internal:11434`, not the public IP.
-- `application create` accepts `ollama` only as LLM alias; the model alias `ibm-granite/granite-4.0-micro` must exist in Ollama.
+- `application create` accepts `ollama` only as LLM alias; the model alias `ibm-granite/granite-4.2-3b` (a real HF repo name, the platform downloads its weights) must exist in Ollama.
+- Ollama v0.17.6 (ppc64le) has no native Granite 4.2 renderer: it ships `TEMPLATE {{ .Prompt }}` and the model thinks by default (`<think>` eats the Extract output budget -> 422/413). `03-ollama.sh` therefore builds the alias from `launchpad/ollama/granite4.2.Modelfile.tmpl` (ChatML, empty think block). Never `ollama cp` a granite4.2 model as the alias.
+- Always cap Ollama threads (`LP_OLLAMA_NUM_THREAD`, default 16). The default of all 64 logical CPUs on 8 SMT-8 cores is 3-40x slower (micro 0.7 vs 32 tok/s).
+- Switching model on an existing VM: delete the apps, `ollama rm <alias>`, re-run from step 3 (bundle update only works while no app uses it).
 - `/tokenize`: services call `POST <llm>/tokenize` at startup; LiteLLM routes it to watsonx and returns 500. The `ollama` bundle ships a shim; if extract-api restarts every ~5 s, check the bundle copy.
 - embedding/reranker (vLLM CPU) pods end up `Stopped` after create: `podman pod start`. Their healthcheck kills them in a loop on podman 6.1.1: `podman update --health-cmd ... --health-start-period 0s --health-retries 20` per container (step 05 does this; lost if the CLI recreates containers).
 - Stock vllm-cpu template wants 150Gi memory and KV 32: the reduced-scale patch (24Gi / 4) is needed for 48 GiB VMs (still an open question whether it is needed for llm.ollama-only apps).
