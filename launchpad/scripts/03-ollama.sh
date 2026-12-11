@@ -17,7 +17,7 @@ else
 fi
 wait_for 120 "Ollama API" curl -fsS http://localhost:11434/api/version
 
-if ! podman exec ollama-service ollama list | grep -q '^granite4:latest'; then
+if ! podman exec ollama-service ollama list | grep -q "^${OLLAMA_BASE_MODEL}"; then
   log "pulling ${OLLAMA_BASE_MODEL}"
   podman exec ollama-service ollama pull "$OLLAMA_BASE_MODEL"
 fi

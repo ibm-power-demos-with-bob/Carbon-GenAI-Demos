@@ -16,13 +16,13 @@ export PATH="$HOME/bin:$PATH"
 BASEDIR="${LP_BASEDIR:-$HOME/ai-services}"
 HTTPS_PORT="${LP_HTTPS_PORT:-8443}"
 PUBLIC_IP="${LP_PUBLIC_IP:-$(hostname -I | awk '{print $1}')}"
-CLI_TAG="${LP_CLI_TAG:-v0.4.0}"
+CLI_TAG="${LP_CLI_TAG:-v0.4.1}"
 CLI="$HOME/bin/launchpad-cli"                          # symlink created by 02-build-cli.sh
 APP_FLAGS=(--runtime podman --skip-validation power,spyre)   # ALWAYS pass these, never plain `bootstrap configure`
 PW_FILE="$HOME/.launchpad-admin-pw"                    # catalog admin password, mode 600, never printed
 
-LLM_MODEL_ALIAS="ibm-granite/granite-4.0-micro"        # Ollama alias so the platform's model-name check passes
-OLLAMA_BASE_MODEL="granite4:latest"
+LLM_MODEL_ALIAS="${LP_LLM_MODEL_ALIAS:-ibm-granite/granite-4.0-micro}"   # Ollama alias so the platform's model-name check passes
+OLLAMA_BASE_MODEL="${LP_OLLAMA_BASE_MODEL:-granite4:latest}"             # e.g. granite4.2:8b
 
 STEP_TOTAL="${STEP_TOTAL:-6}"
 
