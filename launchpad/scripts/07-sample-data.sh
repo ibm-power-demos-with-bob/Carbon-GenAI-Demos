@@ -70,12 +70,12 @@ for pdf in "${PDF_FILES[@]}"; do
     continue
   fi
 
-  # Poll job until completed (max 180s per PDF)
+  # Poll job until completed (max $LP_INGEST_TIMEOUT s per PDF, default 600: 35-250 s measured on 8 shared cores)
   STATUS="pending"
-  END=$(( $(date +%s) + 180 ))
+  END=$(( $(date +%s) + ${LP_INGEST_TIMEOUT:-600} ))
   while [ "$(date +%s)" -lt "$END" ]; do
     JOB_INFO="$(curl -ks "$DIGITIZE_URL/v1/jobs/$JOB_ID" 2>/dev/null || true)"
-    STATUS="$(echo "$JOB_INFO" | grep -oE '"status":"[a-zA-Z_]+"' | cut -d'"' -f4 || true)"
+    STATUS="$(echo "$JOB_INFO" | grep -oE '"status":"[a-zA-Z_]+"' | head -n1 | cut -d'"' -f4 || true)"   # first match = job level (documents[] repeat it)
     
     if [ "$STATUS" = "completed" ]; then
       break
