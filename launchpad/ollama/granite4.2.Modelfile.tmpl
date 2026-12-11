@@ -1,0 +1,25 @@
+# Granite 4.2 for the Ollama build used on Power (ppc64le, v0.17.6), which does not know the native Granite 4.2 renderer and
+# would otherwise fall back to a raw "{{ .Prompt }}" template (no chat markers).
+# Chat format = ChatML-style tokens from ibm-granite/granite-4.2-*/chat_template.jinja. The generation prompt ends with an EMPTY
+# think block, i.e. enable_thinking=false: the platform's Extract/Summarize services reserve a small output budget and expect
+# the answer to start immediately, so a <think> reasoning block would eat the budget and break JSON parsing.
+# Tool calling is intentionally not templated (not used by the Launchpad services in this recipe).
+# num_thread is capped (default 16): Ollama's default is every logical CPU (64 on 8 SMT-8 cores), which measured 3-40x SLOWER on
+# Power10 than 12-24 threads (llama.cpp thread contention). See launchpad/JOURNEY.md "Model + thread tuning".
+# Usage: sed -e "s|__BASE__|granite4.2:8b|" -e "s|__THREADS__|16|" granite4.2.Modelfile.tmpl > Modelfile; ollama create <alias> -f Modelfile
+FROM __BASE__
+TEMPLATE """{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{ if or (eq .Role "user") (eq .Role "system") }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+<think></think>{{ end }}
+{{- end }}"""
+PARAMETER stop "<|im_end|>"
+PARAMETER num_thread __THREADS__
+PARAMETER temperature 0.1
+PARAMETER top_p 0.95

@@ -21,8 +21,12 @@ CLI="$HOME/bin/launchpad-cli"                          # symlink created by 02-b
 APP_FLAGS=(--runtime podman --skip-validation power,spyre)   # ALWAYS pass these, never plain `bootstrap configure`
 PW_FILE="$HOME/.launchpad-admin-pw"                    # catalog admin password, mode 600, never printed
 
-LLM_MODEL_ALIAS="${LP_LLM_MODEL_ALIAS:-ibm-granite/granite-4.0-micro}"   # Ollama alias so the platform's model-name check passes
-OLLAMA_BASE_MODEL="${LP_OLLAMA_BASE_MODEL:-granite4:latest}"             # e.g. granite4.2:8b
+# The alias must be a real Hugging Face repo name (the platform downloads that repo's weights, then LiteLLM calls Ollama).
+# Default = Granite 4.2 3B (2026-12-11: same speed as Granite 4.0 Micro on 8 Power10 cores, and it follows the Extract judgement rules).
+# Opt-in 8B: LP_OLLAMA_BASE_MODEL=granite4.2:8b LP_LLM_MODEL_ALIAS=ibm-granite/granite-4.2-8b (2.4x slower, 5.3 GB).
+# Old default: LP_OLLAMA_BASE_MODEL=granite4:latest LP_LLM_MODEL_ALIAS=ibm-granite/granite-4.0-micro (bundle schema must list it).
+LLM_MODEL_ALIAS="${LP_LLM_MODEL_ALIAS:-ibm-granite/granite-4.2-3b}"
+OLLAMA_BASE_MODEL="${LP_OLLAMA_BASE_MODEL:-granite4.2:3b}"
 
 STEP_TOTAL="${STEP_TOTAL:-6}"
 

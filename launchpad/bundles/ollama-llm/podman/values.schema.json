@@ -6,15 +6,20 @@
     "model": {
       "type": "string",
       "title": "Large language model (LLM)",
-      "description": "Name of a model already present in the local Ollama instance (the HF-style name is an Ollama alias of granite4, so the platform model download succeeds).",
+      "description": "Name of a model already present in the local Ollama instance (the HF-style name is an Ollama alias of the Granite 4.2 build, so the platform model download succeeds).",
       "oneOf": [
         {
-          "const": "ibm-granite/granite-4.0-micro",
-          "title": "granite4 (Granite 4.0 Micro)",
-          "description": "Granite 4.0 Micro served by Ollama on IBM Power CPU. Fast decode at demo-scale prompt sizes."
+          "const": "ibm-granite/granite-4.2-3b",
+          "title": "granite4.2 3B (Granite 4.2 3B)",
+          "description": "Granite 4.2 3B served by Ollama on IBM Power CPU, thinking off. Default: fast enough for live demos."
+        },
+        {
+          "const": "ibm-granite/granite-4.2-8b",
+          "title": "granite4.2 8B (Granite 4.2 8B)",
+          "description": "Granite 4.2 8B served by Ollama on IBM Power CPU, thinking off. About 2.4x slower than 3B; only available if the recipe was run with LP_OLLAMA_BASE_MODEL=granite4.2:8b."
         }
       ],
-      "default": "ibm-granite/granite-4.0-micro"
+      "default": "ibm-granite/granite-4.2-3b"
     },
     "ollamaUrl": {
       "type": "string",

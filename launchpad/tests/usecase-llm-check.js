@@ -5,7 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 const base = (process.argv[2] || "").replace(/\/+$/, "");
-const model = process.argv[3] || "ibm-granite/granite-4.0-micro";
+const model = process.argv[3] || "ibm-granite/granite-4.2-3b";
 if (!base) { console.error("usage: node usecase-llm-check.js <openai-base-url> [model]"); process.exit(1); }
 const APP = path.join(__dirname, "..", "..", "carbon-ui", "src", "app", "entextract");
 const load = (f) => {
