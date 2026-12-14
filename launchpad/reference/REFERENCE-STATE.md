@@ -17,7 +17,7 @@ Use it to diff a fresh reservation against the validated one (Phase D).
 | podman.socket (user) | enabled + active |
 | RHN | validation says "System is registered with RHN" - the image is pre-registered; a fresh VM must pass this check |
 | Packages added | `podman 6.1.1`, `golang 1.27.3`, `udica 0.2.8` (git/curl/jq/python3 3.12 were present) |
-| Limits files | `/etc/security/limits.d/memlock.conf`: `@sentient - memlock unlimited`; `/etc/security/limits.conf`: `@sentient hard nofile 134217728`; `/etc/systemd/system/user-<uid>.slice.d/limits.conf`: `[Slice] LimitNOFILE=134217728 LimitMEMLOCK=infinity` |
+| Limits files | `/etc/security/limits.d/memlock.conf`: `@sentient - memlock unlimited`; `/etc/security/limits.conf`: `@sentient hard nofile 134217728`; `/etc/systemd/system/user@.service.d/limits.conf`: `[Service] LimitNOFILE=134217728 LimitMEMLOCK=infinity` (the earlier `user-<uid>.slice.d` `[Slice]` form is ignored by systemd; a `user@<uid>.service` restart is needed, see FRESH-INSTANCE-TEST.md run 2 finding 4) |
 | Public IP used for nip.io | `hostname -I` first address (here 129.40.98.74) -> `https://<service>.<ip>.nip.io:8443` |
 
 ## CLI
@@ -47,5 +47,8 @@ Facts established on podman 6.1.1:
   `podman update --health-cmd 'curl -f http://localhost:8002/health || exit 1' --health-start-period 0s --health-retries 20 reranker-<id>-reranker`
   (`podman update` takes ONE container per call; retries 20 x 30 s = 10 min tolerance for the slow CPU start; keep on-failure `restart` so real failures still recover). Setting start-period to a non-zero value (tried 15m) makes it WORSE.
 - Recipe: apply to both containers right after every `application create`, then loop until `podman healthcheck run` returns 0 for both and `application ps` shows no `unhealthy`. The fix is lost if the CLI recreates the containers.
+- **Second cause found 2026-12-14 (restart loop continued after the fix above, 460 restarts in 3.9 days on the run-2 VM):** scheduled (timer) healthchecks run under the systemd user manager, whose hard `nofile` (524288) is below the 134217728 the vLLM pods request, so the exec fails with `crun: setrlimit RLIMIT_NOFILE: Operation not permitted`. Fixed by the `user@.service.d` drop-in plus a user-manager restart (`01-host-prep.sh`). Details: `FRESH-INSTANCE-TEST.md` run 2, finding 4. The `podman update` commands above are still worth keeping; whether they are needed once the limit is fixed is not yet tested on a clean run.
+
+
 ## Not found on the VM (so cannot be harvested)
 - `~/.bash_history` does not exist (history is not kept), so the exact historic commands come from `launchpad/JOURNEY.md`, the `*-create.log` files and the CLI help; scripts must be validated on a fresh VM.

@@ -25,10 +25,27 @@ echo '@sentient - memlock unlimited' | sudo tee /etc/security/limits.d/memlock.c
 grep -qxF '@sentient hard nofile 134217728' /etc/security/limits.conf \
   || echo '@sentient hard nofile 134217728' | sudo tee -a /etc/security/limits.conf >/dev/null
 
-sudo mkdir -p "/etc/systemd/system/user-${OS_UID}.slice.d"
-printf '[Slice]\nLimitNOFILE=134217728\nLimitMEMLOCK=infinity\n' \
-  | sudo tee "/etc/systemd/system/user-${OS_UID}.slice.d/limits.conf" >/dev/null
+# Limit* is NOT valid in a [Slice] unit (systemd ignores it). The limit that matters is the one of the systemd
+# user manager (user@.service): podman's scheduled healthchecks run as transient units under it, and crun fails
+# with "setrlimit RLIMIT_NOFILE: Operation not permitted" when the container asks for more than the manager's
+# hard limit (vLLM embedding/reranker ask for 134217728). Symptom: healthcheck exit 1 every 30 s, the pod is
+# restarted every ~10 min. The drop-in only applies once the manager restarts.
+sudo mkdir -p /etc/systemd/system/user@.service.d
+printf '[Service]\nLimitNOFILE=134217728\nLimitMEMLOCK=infinity\n' \
+  | sudo tee /etc/systemd/system/user@.service.d/limits.conf >/dev/null
+sudo rm -rf "/etc/systemd/system/user-${OS_UID}.slice.d"
 sudo systemctl daemon-reload
+UM_PID=$(systemctl show "user@${OS_UID}.service" -p MainPID --value 2>/dev/null || true)
+if [ -n "$UM_PID" ] && [ "$UM_PID" != 0 ] \
+   && ! grep -qE 'open files +134217728' "/proc/$UM_PID/limits"; then
+  if [ -z "$(podman ps -q 2>/dev/null)" ]; then
+    log "restarting the systemd user manager to pick up the new limits (no containers are running)"
+    sudo systemctl restart "user@${OS_UID}.service"
+    sleep 3
+  else
+    log "WARNING: containers are running: restart user@${OS_UID}.service (stops them) so healthchecks work; then 'podman pod start --all'"
+  fi
+fi
 
 log "subuid/subgid (image normally provides them)"
 grep -q "^${OS_USER}:" /etc/subuid || sudo usermod --add-subuids 589824-655359 "$OS_USER"

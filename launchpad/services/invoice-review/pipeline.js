@@ -86,11 +86,49 @@ async function httpJson(url, opts, what) {
   try { return JSON.parse(body); } catch { throw new Error(`${what}: invalid JSON response`); }
 }
 
+// Flatten a stored DoclingDocument (JSON) to plain text in reading order. Needed because Digitize refuses to
+// re-process a PDF that is already in its library (e.g. the sample invoices ingested into the RAG library by
+// step 07, 409 RESOURCE_LOCKED), and that stored copy is Docling JSON, not markdown.
+function doclingToText(doc) {
+  const lines = [];
+  const walk = (node) => {
+    for (const { $ref: ref } of node.children || []) {
+      const [, kind, idx] = ref.split("/");
+      const item = doc[kind]?.[+idx];
+      if (!item) continue;
+      if (kind === "texts" && item.text) lines.push(item.label === "section_header" ? `## ${item.text}` : item.text);
+      else if (kind === "tables") {
+        const rows = [];
+        for (const c of item.data?.table_cells || []) (rows[c.start_row_offset_idx] ??= [])[c.start_col_offset_idx] = c.text;
+        for (const r of rows) if (r) lines.push(`| ${Array.from(r, (x) => x ?? "").join(" | ")} |`);
+      } else walk(item);
+    }
+  };
+  walk(doc.body || {});
+  return lines.join("\n");
+}
+
+async function storedText(base, name) {
+  const list = await httpJson(`${base}/v1/documents?name=${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(30_000) }, "Digitize lookup");
+  const doc = (list.data || []).find((d) => d.name === name && d.status === "completed");
+  if (!doc) return null;
+  const c = await httpJson(`${base}/v1/documents/${doc.id}/content`, { signal: AbortSignal.timeout(30_000) }, "Digitize content");
+  return typeof c.result === "string" ? c.result : doclingToText(c.result);
+}
+
 async function digitize(base, buf, name) {
   const form = new FormData();
   form.append("files", new Blob([buf], { type: "application/pdf" }), name);
-  const { job_id: jobId } = await httpJson(`${base}/v1/jobs?operation=digitization&output_format=md&job_name=invoice-review`,
-    { method: "POST", body: form, signal: AbortSignal.timeout(60_000) }, "Digitize upload");
+  let jobId;
+  try {
+    ({ job_id: jobId } = await httpJson(`${base}/v1/jobs?operation=digitization&output_format=md&job_name=invoice-review`,
+      { method: "POST", body: form, signal: AbortSignal.timeout(60_000) }, "Digitize upload"));
+  } catch (e) {
+    if (!/HTTP 409.*already been processed/.test(e.message)) throw e;
+    const text = await storedText(base, name);
+    if (!text?.trim()) throw e;
+    return text;
+  }
   try {
     const end = Date.now() + DIGITIZE_TIMEOUT_MS;
     for (;;) {

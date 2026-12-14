@@ -27,8 +27,8 @@ const SPECS = [
   { id: "d3", name: "INV-2026-0828-supplies.pdf", status: "Awaiting review", received: "2026-09-22T17:50:00+02:00", v: 3, c: 4, items: [[4, 60], [5, 2]], no: "0828", date: "2026-09-18", due: "2026-10-18", currency: "GBP", terms: "30 days" },
   { id: "d4", name: "vendor_inv_0094.pdf", status: "Awaiting review", received: "2026-09-05T03:33:00+02:00", v: 2, c: 1, items: [[3, 120], [2, 10]], no: "0094", date: "2026-09-01", due: "2026-09-15", currency: "EUR", terms: "14 days" },
   { id: "d5", name: "rechnung_scan_0026.pdf", status: "Awaiting review", received: "2026-08-19T01:11:00+02:00", v: 4, c: 0, items: [[1, 80], [5, 1]], no: "R-0026", date: "2026-08-15", due: "2026-09-14", currency: "CHF", terms: "30 days" },
-  { id: "d6", name: "scan_invoice_aug28.pdf", status: "Extracting", received: "2026-10-15T08:11:00+02:00", v: 1, c: 3, items: [[0, 10]], no: "A-2808", date: "2026-08-28", due: "2026-09-27", currency: "EUR", terms: "30 days" },
-  { id: "d7", name: "Facture_Delacroix_Aug26.pdf", status: "Pending", received: "2026-10-15T10:21:00+02:00", source: "From IBM i QSYS - Finance IFS", v: 1, c: 4, items: [[2, 6]], no: "F-26-0814", date: "2026-08-26", due: "2026-09-25", currency: "EUR", terms: "30 days" },
+  { id: "d6", name: "scan_invoice_aug28.pdf", status: "Awaiting review", received: "2026-10-15T08:11:00+02:00", v: 1, c: 3, items: [[0, 10]], no: "A-2808", date: "2026-08-28", due: "2026-09-27", currency: "EUR", terms: "30 days" },
+  { id: "d7", name: "Facture_Delacroix_Aug26.pdf", status: "Awaiting review", received: "2026-10-15T10:21:00+02:00", source: "From IBM i QSYS - Finance IFS", v: 1, c: 4, items: [[2, 6]], no: "F-26-0814", date: "2026-08-26", due: "2026-09-25", currency: "EUR", terms: "30 days" },
 ];
 
 const STAGE = { Pending: ["Upload", 1], Extracting: ["Extract", 2], "Awaiting review": ["Review", 3], Exported: ["Export", 4] };
