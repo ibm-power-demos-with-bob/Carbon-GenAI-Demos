@@ -37,7 +37,7 @@ for app in $APPS; do
     *) die "unknown app name '$app' (use rag*/extract*/summarize*)" ;;
   esac
   log "application create $app (template $tmpl)"
-  if ! "$CLI" application create "$app" --template "$tmpl" "${APP_FLAGS[@]}" --params "$params"; then
+  if ! "$CLI" application create "$app" --template "$tmpl" --params "$params" --model "llm=${LLM_MODEL_ALIAS}"; then
     log "create returned an error - checking for the known Stopped-pods case"
     start_stopped_pods
     app_exists "$app" || die "application $app was not created"

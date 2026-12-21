@@ -60,7 +60,7 @@ if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
       log "WARN: Digitize/Extract not found - deploying in mock mode (no upload)"
     fi
     log "deploying application $APP_NAME with --params $PARAMS"
-    "$CLI" application create "$APP_NAME" --template "$BUNDLE_NAME" "${APP_FLAGS[@]}" --params "$PARAMS" \
+    "$CLI" application create "$APP_NAME" --template "$BUNDLE_NAME" --params "$PARAMS" --model "llm=${LLM_MODEL_ALIAS}" \
       || die "failed to create application $APP_NAME"
   fi
 

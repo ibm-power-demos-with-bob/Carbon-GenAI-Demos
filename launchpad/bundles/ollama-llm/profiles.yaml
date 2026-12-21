@@ -1,0 +1,7 @@
+- id: standard
+  default: true
+  name: "Standard"
+  description: "Ollama Granite 4.2 3B on Power10 CPU"
+  params:
+    maxModelLen: 8192
+    maxBatchSize: 8

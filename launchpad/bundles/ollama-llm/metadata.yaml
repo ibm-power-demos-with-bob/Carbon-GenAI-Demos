@@ -1,7 +1,19 @@
+# Component identification
+type: component
 id: ollama
+version: "1.0.0"
 name: "Ollama on IBM Power (CPU)"
 description: "Serves a local Ollama model through the official Launchpad LiteLLM image (OpenAI-compatible API). Demo-scale, CPU only."
-type: component
-component_type: llm
-version: "1.0.0"
+
+# Component type this provider belongs to
+component_type:
+  id: llm
+  name: "Large language model (LLM)"
+  short_name: "LLM"
+category: models
+litellm:
+  provider: hosted_vllm
+  model_mode: chat
+  api_base_path: "/v1"
 certified_by: "EMEA Squad"
+default: false

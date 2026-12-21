@@ -78,7 +78,7 @@ if [ "${1:-}" = deploy ]; then
     else
       T0=$(date +%s)
       log "deploying $app"
-      "$CLI" application create "$app" --template "$id" "${APP_FLAGS[@]}" --params llm.ollama=true || die "failed to create application $app"
+      "$CLI" application create "$app" --template "$id" --params llm.ollama=true --model "llm=${LLM_MODEL_ALIAS}" || die "failed to create application $app"
       log "$app deployed in $(( $(date +%s) - T0 ))s"
     fi
     # podman 6.1.1 probe translation bug (see 08): fix a bare-curl healthcheck if present

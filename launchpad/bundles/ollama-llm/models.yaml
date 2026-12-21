@@ -1,0 +1,9 @@
+- id: ibm-granite/granite-4.2-3b
+  name: Granite 4.2 3B
+  default: true
+  description: "Granite 4.2 3B served by Ollama on Power10 CPU"
+  license: Apache-2.0
+  certified_by: IBM
+  default_profile: standard
+  profiles:
+    - standard

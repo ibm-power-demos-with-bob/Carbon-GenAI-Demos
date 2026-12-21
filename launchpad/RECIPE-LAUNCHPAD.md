@@ -46,7 +46,11 @@ The Carbon + llama.cpp recipe on `main` ([../RECIPE.md](../RECIPE.md)) is separa
    `scripts/run-all.sh` under `nohup` (log: `~/launchpad-deploy.log`).
 3. **Watch** the log; the run stops at the first failing step, fix the cause and resume with
    `bash ~/Carbon-GenAI-Demos/launchpad/scripts/run-all.sh <step>`.
-4. **Use** `https://catalog-ui.<public-ip>.nip.io:8443` (user `admin`, password in `~/.launchpad-admin-pw` on the VM).
+4. **Trust the certificate** (once per install, avoids the browser's "unsafe" warning on every route): `run-all.sh` ends by
+   exporting the Caddy root CA to `~/caddy-local-root.crt` on the VM and printing the client command. On Windows:
+   `scp -i <key.pem> <user>@<fqdn>:caddy-local-root.crt .` then
+   `Import-Certificate -FilePath .\caddy-local-root.crt -CertStoreLocation Cert:\CurrentUser\Root`, then restart the browser.
+5. **Use** `https://catalog-ui.<public-ip>.nip.io:8443` (user `admin`, password in `~/.launchpad-admin-pw` on the VM).
 
 ## Steps
 
@@ -59,7 +63,8 @@ The Carbon + llama.cpp recipe on `main` ([../RECIPE.md](../RECIPE.md)) is separa
 | `scripts/05-apps.sh` | create extract1 / summarize1 / rag1, start Stopped pods, healthcheck fix, wait healthy |
 | `scripts/06-smoke-test.sh` | one call per service, PASS/FAIL table |
 | `scripts/07-sample-data.sh` | (Optional sample data) ingest sample invoice PDFs into Digitize & OpenSearch vector store |
-| `scripts/run-all.sh` | runs 01-06; 02-06 in a fresh `sudo -iu` session so new group/limits apply |
+| `scripts/10-trust-cert.sh` | exports the Caddy "Local Authority" root CA to `~/caddy-local-root.crt` (public cert, prints SHA-256 + Windows/macOS/Linux trust commands) |
+| `scripts/run-all.sh` | runs 01-06 and 10; 02-06 and 10 in a fresh `sudo -iu` session so new group/limits apply |
 
 | `scripts/08-invoice-review.sh` | (Optional custom service) build `localhost/invoice-review:0.3.0`, register bundle, deploy `invoice-review1` chaining Digitize -> Extract |
 | `scripts/09-usecase-pages.sh` | (Optional custom services) build shared Next.js image, register 6 use-case bundles, optionally deploy (`deploy <id>...`) |
@@ -74,6 +79,7 @@ The Carbon + llama.cpp recipe on `main` ([../RECIPE.md](../RECIPE.md)) is separa
 - **Bundle updates require UUID**: `catalog bundle update <uuid> --file <tar>` requires the catalog bundle's UUID from `catalog bundle list`, not the catalog ID name.
 - **Podman 6.1.1 healthcheck translation**: Podman 6.1.1 translates `httpGet` probes into failing bare `curl` commands and fails instantly on start-period. Fix with `podman update --health-cmd 'curl -f http://localhost:<port>/health || exit 1' --health-start-period 0s --health-retries 20 <container>`.
 - **LiteLLM `/tokenize` shim**: The `llm--ollama` component bundle includes a local tokenizer shim on port 8001 so Launchpad services that call `/tokenize` start cleanly.
+- **HTTPS warnings**: Caddy signs every nip.io route with its own internal CA, so browsers warn until that root is trusted. The root is regenerated on every fresh install (re-import it each time; remove the old one afterwards). Let's Encrypt cannot be used (VM only reachable over the IBM VPN, nip.io rate limits). Only trust the root on a machine you control: its private key lives on the VM.
 
 ## Rules that must never be broken
 
