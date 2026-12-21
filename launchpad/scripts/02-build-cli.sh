@@ -1,12 +1,11 @@
 #!/bin/bash
-# STEP 2 - build the ai-services CLI from upstream tag $LP_CLI_TAG (default v0.4.1). Idempotent.
-# LP_APPLY_VLLM_PATCH=1 (default) applies launchpad/patches/vllm-cpu-reduced-scale.patch (KV cache 32->4, memory 150Gi->24Gi)
-# so the embedding/reranker vLLM CPU pods fit in ~48 GiB. Open question (Phase B): is the patch still needed? Set 0 to test.
+# STEP 2 - build the ai-services CLI from upstream tag $LP_CLI_TAG (default v0.5.0). Idempotent.
+# In v0.5.0, vLLM profiles configure standard 6Gi memory for embedding/reranker out of the box (LP_APPLY_VLLM_PATCH=0 by default).
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 STEP_TOTAL=6
 step 2 "build ai-services CLI ${CLI_TAG}"
 
-APPLY_PATCH="${LP_APPLY_VLLM_PATCH:-1}"
+APPLY_PATCH="${LP_APPLY_VLLM_PATCH:-0}"
 SRC="$HOME/src/project-ai-services"
 BIN_NAME="ai-services"; [ "$APPLY_PATCH" = 1 ] && BIN_NAME="ai-services-reduced"
 mkdir -p "$HOME/bin" "$HOME/src"

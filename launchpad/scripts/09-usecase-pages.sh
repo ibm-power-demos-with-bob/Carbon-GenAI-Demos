@@ -73,7 +73,7 @@ if [ "${1:-}" = deploy ]; then
   for id in "$@"; do
     printf '%s\n' "${USECASES[@]}" | cut -d'|' -f1 | grep -qx "$id" || die "unknown service id: $id"
     app="${id}1"
-    if "$CLI" application ps --runtime podman 2>&1 | grep -qw "$app"; then
+    if "$CLI" application ps 2>&1 | grep -qw "$app"; then
       log "$app already exists - skipping create"
     else
       T0=$(date +%s)

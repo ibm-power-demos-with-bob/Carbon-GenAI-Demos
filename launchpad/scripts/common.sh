@@ -16,9 +16,9 @@ export PATH="$HOME/bin:$PATH"
 BASEDIR="${LP_BASEDIR:-$HOME/ai-services}"
 HTTPS_PORT="${LP_HTTPS_PORT:-8443}"
 PUBLIC_IP="${LP_PUBLIC_IP:-$(hostname -I | awk '{print $1}')}"
-CLI_TAG="${LP_CLI_TAG:-v0.4.1}"
+CLI_TAG="${LP_CLI_TAG:-v0.5.0}"
 CLI="$HOME/bin/launchpad-cli"                          # symlink created by 02-build-cli.sh
-APP_FLAGS=(--runtime podman --skip-validation power,spyre)   # ALWAYS pass these, never plain `bootstrap configure`
+APP_FLAGS=()                                           # application create flags (runtime auto-detected from worker in v0.5.0)
 PW_FILE="$HOME/.launchpad-admin-pw"                    # catalog admin password, mode 600, never printed
 
 # The alias must be a real Hugging Face repo name (the platform downloads that repo's weights, then LiteLLM calls Ollama).
@@ -61,8 +61,8 @@ bundle_uuid() { "$CLI" catalog bundle list 2>&1 | awk -v c="$1" 'NR>1{for(i=2;i<
 find_host() {
   local re="$1" out="" app pat
   pat="(${re})-[a-z0-9]+\.${PUBLIC_IP//./\\.}\.nip\.io"
-  for app in $("$CLI" application ps --runtime podman 2>&1 | awk '$2=="Local"{print $1}' | sort -u); do
-    out="$("$CLI" application info "$app" --runtime podman 2>&1 | grep -oE "$pat" | head -n1 || true)"
+  for app in $("$CLI" application ps 2>&1 | awk 'NR>2 && NF>=2 && $0 !~ /^─/{print $1}' | sort -u); do
+    out="$("$CLI" application info "$app" 2>&1 | grep -oE "$pat" | head -n1 || true)"
     [ -z "$out" ] || break
   done
   printf '%s' "$out"

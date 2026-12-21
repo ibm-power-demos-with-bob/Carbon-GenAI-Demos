@@ -43,7 +43,7 @@ fi
 
 # 4. Deploy application if requested
 APP_NAME="invoice-review1"
-app_exists() { "$CLI" application ps --runtime podman 2>&1 | grep -qw "$1"; }
+app_exists() { "$CLI" application ps 2>&1 | grep -qw "$1"; }
 
 if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
   if app_exists "$APP_NAME"; then
