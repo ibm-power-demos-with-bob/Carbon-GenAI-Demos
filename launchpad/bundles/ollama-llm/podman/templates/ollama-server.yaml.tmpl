@@ -56,6 +56,10 @@ spec:
           /usr/bin/python3.12 /tmp/tokenize_shim.py &
           exec litellm --config /tmp/litellm_config.yaml --port 8000
       env:
+        - name: LITELLM_MASTER_KEY
+          value: "sk-ollama-local-master-key"
+        - name: LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY
+          value: "true"
         - name: WATSONX_PROJECT_ID
           value: "unused"
         - name: WATSONX_URL
