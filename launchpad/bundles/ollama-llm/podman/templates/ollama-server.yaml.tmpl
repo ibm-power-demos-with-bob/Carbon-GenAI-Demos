@@ -56,8 +56,10 @@ spec:
           /usr/bin/python3.12 /tmp/tokenize_shim.py &
           exec litellm --config /tmp/litellm_config.yaml --port 8000
       env:
-        - name: LITELLM_MASTER_KEY
-          value: "sk-ollama-local-master-key"
+        # LiteLLM v1.108 refuses to boot with no master key unless this flag is set. Do NOT set
+        # LITELLM_MASTER_KEY here: the platform gateway probes this pod with LiteLLM's default
+        # "fake-api-key", which a master-key-protected pod rejects (400 "No connected db"), so every
+        # `application create` fails its /health probe and the service pods are never deployed.
         - name: LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY
           value: "true"
         - name: WATSONX_PROJECT_ID
