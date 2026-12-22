@@ -75,6 +75,35 @@ if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
     fi
   fi
 
+  # v0.5.0: give the container its Digitize/Extract tokens now, and keep them fresh (they last 1 h) with a user timer.
+  # Custom bundles cannot obtain these tokens themselves - see scripts/refresh-service-tokens.sh. Only needed for real (non-mock) mode.
+  if [ -n "$CTR" ] && [ -n "$(find_host 'digitize-backend')" ]; then
+    bash "$LP_SCRIPTS_DIR/refresh-service-tokens.sh" || log "WARN: first token refresh failed - uploads will get 401 until the timer runs"
+    UNIT_DIR="$HOME/.config/systemd/user"; mkdir -p "$UNIT_DIR"
+    cat > "$UNIT_DIR/invoice-review-tokens.service" <<EOF
+[Unit]
+Description=Refresh Launchpad service tokens for invoice-review
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash $LP_SCRIPTS_DIR/refresh-service-tokens.sh
+EOF
+    cat > "$UNIT_DIR/invoice-review-tokens.timer" <<EOF
+[Unit]
+Description=Refresh Launchpad service tokens for invoice-review every 20 minutes
+
+[Timer]
+OnStartupSec=2min
+OnUnitActiveSec=20min
+
+[Install]
+WantedBy=timers.target
+EOF
+    systemctl --user daemon-reload
+    systemctl --user enable --now invoice-review-tokens.timer
+    log "token refresh timer active: systemctl --user list-timers invoice-review-tokens.timer"
+  fi
+
   # Report UI and API URLs
   UI_HOST="$(find_host 'invoice-review')"   # host is invoice-review-<slug>.<ip>.nip.io (verified 2026-12-10)
   if [ -n "$UI_HOST" ]; then

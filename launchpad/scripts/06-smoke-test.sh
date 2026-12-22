@@ -15,8 +15,6 @@ url_for() { # <override> <host-regex>
   if [ -n "$1" ]; then printf '%s' "$1"; return; fi
   local h; h="$(find_host "$2")"; [ -n "$h" ] && printf 'https://%s:%s' "$h" "$HTTPS_PORT"
 }
-# v0.5.0: service APIs need a short-lived bearer token from the catalog session (service = extract|summarize|digitize|chat|similarity)
-tok() { "$CLI" catalog service-token --service "$1" 2>/dev/null </dev/null; }
 timed_post() { # <url> <json> <token-service> -> sets BODY, SECS
   local t0; t0=$(date +%s)
   BODY="$(curl -ksS --max-time 180 -H "Authorization: Bearer $(tok "$3")" -H 'Content-Type: application/json' -d "$2" "$1" 2>&1)"

@@ -3,6 +3,17 @@
 // Verified on Power10 CPU (2026-12-10): digitize ~16 s + extract ~49 s for a one-page invoice with granite4 on Ollama.
 // Node 22 built-ins only.
 
+const fs = require("node:fs");
+
+// Launchpad v0.5.0 service APIs need a catalog-issued bearer token (max 1 h). A custom bundle cannot obtain one itself,
+// so launchpad/scripts/refresh-service-tokens.sh (host timer) writes fresh "digitize" and "extract" tokens into this dir.
+// Read per request so a refreshed token is picked up without a restart. No file = no header (pre-v0.5.0 behaviour).
+const TOKEN_DIR = process.env.SERVICE_TOKEN_DIR || "/tmp/svc-tokens";
+function authHeader(url) {
+  const svc = new URL(url).pathname.startsWith("/v1/extract") ? "extract" : "digitize";
+  try { return { Authorization: `Bearer ${fs.readFileSync(`${TOKEN_DIR}/${svc}`, "utf8").trim()}` }; } catch { return {}; }
+}
+
 const DIGITIZE_TIMEOUT_MS = 5 * 60 * 1000;
 const EXTRACT_TIMEOUT_MS = 10 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -80,7 +91,7 @@ function normalize(d) {
 }
 
 async function httpJson(url, opts, what) {
-  const r = await fetch(url, opts);
+  const r = await fetch(url, { ...opts, headers: { ...authHeader(url), ...opts.headers } });
   const body = await r.text();
   if (!r.ok) throw new Error(`${what}: HTTP ${r.status} ${body.slice(0, 200)}`);
   try { return JSON.parse(body); } catch { throw new Error(`${what}: invalid JSON response`); }
@@ -147,7 +158,7 @@ async function digitize(base, buf, name) {
     }
   } finally {
     // Digitize de-duplicates by file hash, so remove the job or the same PDF cannot be processed twice.
-    fetch(`${base}/v1/jobs/${jobId}`, { method: "DELETE", signal: AbortSignal.timeout(30_000) }).catch(() => {});
+    fetch(`${base}/v1/jobs/${jobId}`, { method: "DELETE", headers: authHeader(base), signal: AbortSignal.timeout(30_000) }).catch(() => {});
   }
 }
 

@@ -47,6 +47,10 @@ wait_for() {
   log "ok: $what"
 }
 
+# v0.5.0: service APIs need a short-lived bearer token (max 1 h) from the catalog session.
+# usage: tok <service>   (extract | summarize | digitize | chat | similarity). Prints the token, nothing else.
+tok() { "$CLI" catalog service-token --service "$1" 2>/dev/null </dev/null; }
+
 # Print the (single) container/pod name matching a prefix, empty if none.
 container_like() { podman ps -a --format '{{.Names}}' | grep -E "$1" | head -n1 || true; }
 # `catalog bundle update` wants the bundle UUID, not the catalog ID. usage: bundle_uuid <catalog-id> (llm--ollama, invoice-review)

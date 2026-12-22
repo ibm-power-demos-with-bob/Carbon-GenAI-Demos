@@ -18,8 +18,11 @@ DIGITIZE_URL="https://${DIGITIZE_HOST}:${HTTPS_PORT}"
 
 log "Digitize API: $DIGITIZE_URL"
 
+# v0.5.0: Digitize needs a bearer token (valid max 1 h), so mint a fresh one per call rather than once for the whole run.
+dcurl() { curl -k -H "Authorization: Bearer $(tok digitize)" "$@"; }
+
 # Verify Digitize reachability
-if ! curl -ksf "$DIGITIZE_URL/v1/jobs" >/dev/null 2>&1; then
+if ! dcurl -sf "$DIGITIZE_URL/v1/jobs" >/dev/null 2>&1; then
   die "Digitize API at $DIGITIZE_URL is not responding to /v1/jobs"
 fi
 
@@ -37,7 +40,7 @@ SKIPPED=0
 FAILED=0
 
 # Query existing documents
-EXISTING_DOCS="$(curl -ks "$DIGITIZE_URL/v1/documents?limit=100" 2>/dev/null || echo "{}")"
+EXISTING_DOCS="$(dcurl -s "$DIGITIZE_URL/v1/documents?limit=100" 2>/dev/null || echo "{}")"
 
 for pdf in "${PDF_FILES[@]}"; do
   fname="$(basename "$pdf")"
@@ -53,7 +56,7 @@ for pdf in "${PDF_FILES[@]}"; do
   T0=$(date +%s)
 
   # Submit ingestion job
-  RESP="$(curl -ks -X POST \
+  RESP="$(dcurl -s -X POST \
     -F "files=@$pdf" \
     "$DIGITIZE_URL/v1/jobs?operation=ingestion&output_format=json&job_name=sample-ingest-$fname" 2>/dev/null || true)"
 
@@ -74,7 +77,7 @@ for pdf in "${PDF_FILES[@]}"; do
   STATUS="pending"
   END=$(( $(date +%s) + ${LP_INGEST_TIMEOUT:-600} ))
   while [ "$(date +%s)" -lt "$END" ]; do
-    JOB_INFO="$(curl -ks "$DIGITIZE_URL/v1/jobs/$JOB_ID" 2>/dev/null || true)"
+    JOB_INFO="$(dcurl -s "$DIGITIZE_URL/v1/jobs/$JOB_ID" 2>/dev/null || true)"
     STATUS="$(echo "$JOB_INFO" | grep -oE '"status":"[a-zA-Z_]+"' | head -n1 | cut -d'"' -f4 || true)"   # first match = job level (documents[] repeat it)
     
     if [ "$STATUS" = "completed" ]; then
@@ -101,7 +104,7 @@ done
 log "Ingestion summary: $INGESTED ingested, $SKIPPED skipped (already present), $FAILED failed"
 
 # Show total documents in Digitize
-DOC_COUNT="$(curl -ks "$DIGITIZE_URL/v1/documents?limit=1" 2>/dev/null | grep -oE '"total":[0-9]+' | cut -d':' -f2 || echo "unknown")"
+DOC_COUNT="$(dcurl -s "$DIGITIZE_URL/v1/documents?limit=1" 2>/dev/null | grep -oE '"total":[0-9]+' | cut -d':' -f2 || echo "unknown")"
 log "Total documents in Digitize library: $DOC_COUNT"
 
 DIGITIZE_UI_HOST="$(find_host "digitize-ui")"
