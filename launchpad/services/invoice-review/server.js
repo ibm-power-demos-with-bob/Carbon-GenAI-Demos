@@ -13,6 +13,7 @@ const { runPipeline } = require("./pipeline");
 const PORT = parseInt(process.env.PORT || "8080", 10);
 const LLM_ENDPOINT = process.env.LLM_ENDPOINT || "";
 const LLM_MODEL = process.env.LLM_MODEL || "";
+const LLM_API_KEY = process.env.LLM_API_KEY || "";
 const DIGITIZE_URL = (process.env.DIGITIZE_URL || "").replace(/\/+$/, "");
 const EXTRACT_URL = (process.env.EXTRACT_URL || "").replace(/\/+$/, "");
 const REAL = Boolean(DIGITIZE_URL && EXTRACT_URL);
@@ -81,7 +82,7 @@ async function hello() {
   const t0 = Date.now();
   const r = await fetch(`${LLM_ENDPOINT}/v1/chat/completions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(LLM_API_KEY && { Authorization: `Bearer ${LLM_API_KEY}` }) },
     body: JSON.stringify({ model: LLM_MODEL, max_tokens: 30, messages: [{ role: "user", content: "Say hello from IBM Power in one short sentence." }] }),
   });
   const j = await r.json();

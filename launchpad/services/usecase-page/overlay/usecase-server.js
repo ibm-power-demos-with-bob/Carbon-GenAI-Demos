@@ -16,6 +16,7 @@ const PAGE = process.env.PAGE || "";
 const PORT = parseInt(process.env.PORT || "8080", 10);
 const LLM_ENDPOINT = (process.env.LLM_ENDPOINT || "").replace(/\/+$/, "");
 const LLM_MODEL = process.env.LLM_MODEL || "";
+const LLM_API_KEY = process.env.LLM_API_KEY || "";
 const PAGES = ["entextract", "piiextract", "convintel", "briefbuilder", "rfpassistant", "talentacquisition"];
 if (!PAGES.includes(PAGE)) { console.error(`PAGE must be one of ${PAGES.join(", ")} (got "${PAGE}")`); process.exit(1); }
 
@@ -38,7 +39,9 @@ async function chat(req, res) {
     body.model = LLM_MODEL || body.model;
     body.stream = false;
     const r = await fetch(`${LLM_ENDPOINT}/v1/chat/completions`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(600_000),
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(LLM_API_KEY && { Authorization: `Bearer ${LLM_API_KEY}` }) },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(600_000),
     });
     send(res, r.status, await r.text());
   } catch (e) {
