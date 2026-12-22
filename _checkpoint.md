@@ -64,7 +64,7 @@
 
 **Launchpad (current work, branch `feature/launchpad-power-cpu`)**
 
-1. v0.5.0 service-API auth (analysis done 2026-12-22, see JOURNEY "Session 13b"): the six use-case pages only call the LLM pod, so they should need NO change (just verify). `07-sample-data.sh` is a host script: add `tok digitize` (move `tok()` from `06-smoke-test.sh` into `common.sh`). The invoice-review service (server-side Digitize + Extract calls) needs a token approach: recommended = host-side refresher that logs in with `~/.launchpad-admin-pw`, writes `digitize` + `extract` tokens to a file mounted into the pod (re-minted every ~30 min), `pipeline.js` reads the file per request; fallback = deploy invoice-review in its existing mock mode (leave `DIGITIZE_URL`/`EXTRACT_URL` unset). Not possible: `# @credential:service` is rejected for bundles (HTTP 422); a browser PKCE login for a custom UI (the redirect must be a built-in service's registered UI; the service list is fixed); token TTL is capped at 1 h and `catalog configure` has no TTL flags. The refresher is demo-grade (admin identity). Alternative worth costing: customise the OFFICIAL Digitize UI (open source) so invoice-review runs as the `digitize` service UI and uses the sanctioned login. See JOURNEY "Session 13b" correction.
+1. DONE 2026-12-22 (tested on the VM): v0.5.0 service-API auth. `tok()` is in `common.sh`; `06`/`07` send bearer tokens; invoice-review uses `refresh-service-tokens.sh` (admin-identity login, digitize + extract tokens written into the container every 20 min by a user systemd timer installed by `08`), `pipeline.js` reads `/tmp/svc-tokens/*` per request. Constraints (JOURNEY "Session 13b"): `# @credential:service` is rejected for BYOS bundles (422); no browser PKCE for custom UIs; token TTL capped at 1 h. Also DONE: the model gateway (`ai-services--litellm:4000`) now needs a key, so `usecase.yaml.tmpl` and `invoice-review.yaml.tmpl` pass `.Values.llm.key` as `LLM_API_KEY` and `usecase-server.js` / invoice-review `server.js` send it as `Authorization: Bearer` (conv-intel verified HTTP 200; invoice-review probe change is NOT yet redeployed/verified). Upstream ask worth filing: let BYOS bundles declare a scoped service credential.
 2. Clean `launchpad/scripts/run-all.sh` on a fresh reservation (the old one ends 2026-12-22 ~18:20 UTC); check pods stay at 0 restarts, browser-check the six use-case pages.
 3. Refresh `launchpad/RECIPE-LAUNCHPAD.md` (still says v0.4.1) and `.bob/skills/deploy-launchpad-power-cpu.md` (add: no LiteLLM master key in the ollama bundle, service tokens, recovery steps), then move the shared recipe from v0.4.1 to v0.5.0.
 4. The working tree has uncommitted changes from before this session (carbon-ui pages, `.bob/skills/deploy-launchpad-power-cpu.md`, deleted `RECIPE-CONTEXT-FOR-BARRY.md` / `TECHZONE-BUG-REPORT.md` and `.ipynb_checkpoints` files, untracked `deployment/*-rar-*.sh`, `caddy-local-root.crt`): review and commit or discard.
@@ -116,9 +116,9 @@ Paste this into the first message:
 ```
 Continue the Launchpad on IBM Power (CPU-only) work on branch feature/launchpad-power-cpu in
 c:\BobWorkSpace\Carbon-GenAI-Demos. Read _checkpoint.md and the end of launchpad/JOURNEY.md
-("CHECKPOINT (2026-12-22, Session 13)"). The v0.5.0 application-create failure is fixed. Next: make steps
-07/08/09 and the invoice-review / use-case services use v0.5.0 service tokens, do a clean run-all.sh on a
-fresh reservation, refresh RECIPE-LAUNCHPAD.md + the Bob skill, then move the shared recipe from v0.4.1 to
-v0.5.0. IBM VPN required. CE Marketplace PR (Recipes/IBM-Power-GenAI) is at
+("CHECKPOINT (2026-12-22, Session 13)"). The v0.5.0 application-create failure is fixed and service tokens +
+the gateway LLM key are implemented. Next: clean run-all.sh on a fresh reservation (0 restarts, six use-case
+pages, invoice-review incl. its LLM probe), refresh RECIPE-LAUNCHPAD.md + the Bob skill, then move the shared
+recipe from v0.4.1 to v0.5.0. IBM VPN required. CE Marketplace PR (Recipes/IBM-Power-GenAI) is at
 github.ibm.com/ClientEngineering/bob/pull/231.
 ```
