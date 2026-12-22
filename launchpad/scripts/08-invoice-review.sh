@@ -77,7 +77,7 @@ if [ "${LP_DEPLOY_INVOICE_APP:-1}" = 1 ]; then
 
   # v0.5.0: give the container its Digitize/Extract tokens now, and keep them fresh (they last 1 h) with a user timer.
   # Custom bundles cannot obtain these tokens themselves - see scripts/refresh-service-tokens.sh. Only needed for real (non-mock) mode.
-  if [ -n "$CTR" ] && [ -n "$(find_host 'digitize-backend')" ]; then
+  if [ -n "$(find_host 'digitize-backend')" ]; then
     bash "$LP_SCRIPTS_DIR/refresh-service-tokens.sh" || log "WARN: first token refresh failed - uploads will get 401 until the timer runs"
     UNIT_DIR="$HOME/.config/systemd/user"; mkdir -p "$UNIT_DIR"
     cat > "$UNIT_DIR/invoice-review-tokens.service" <<EOF
